@@ -45,5 +45,6 @@ struct OtherSprites: Codable {
 // 8. "officialArtwork" 物件
 struct OfficialArtwork: Codable {
     // 圖片 URL 在這裡
-    let front_default: String
+    // NetworkManager 使用 .convertFromSnakeCase，所以要用 camelCase
+    let frontDefault: String
 }

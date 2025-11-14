@@ -95,12 +95,20 @@ class PokemonGroupCell: UICollectionViewCell {
 class PokemonCellView: UIView {
     
     // MARK: - UI Components
+    // 圖片背景容器（60x60，灰色圓角背景）
+    private lazy var imageBackgroundView: UIView = {
+        let view = UIView()
+        view.backgroundColor = .systemGray6
+        view.layer.cornerRadius = 8
+        view.clipsToBounds = true
+        view.translatesAutoresizingMaskIntoConstraints = false
+        return view
+    }()
+    
     private lazy var pokemonImageView: UIImageView = {
         let iv = UIImageView()
         iv.contentMode = .scaleAspectFit
-        iv.backgroundColor = .systemGray6
-        iv.layer.cornerRadius = 8
-        iv.clipsToBounds = true
+        iv.backgroundColor = .clear
         iv.translatesAutoresizingMaskIntoConstraints = false
         return iv
     }()
@@ -130,6 +138,24 @@ class PokemonCellView: UIView {
         return stack
     }()
     
+    // 垂直 StackView 來包含標題行和屬性行，實現垂直置中
+    private lazy var contentStackView: UIStackView = {
+        let stack = UIStackView()
+        stack.axis = .vertical
+        stack.spacing = 8
+        stack.distribution = .equalSpacing
+        stack.alignment = .leading
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        return stack
+    }()
+    
+    // 水平容器來包含 numberLabel 和 nameLabel
+    private lazy var titleContainerView: UIView = {
+        let view = UIView()
+        view.translatesAutoresizingMaskIntoConstraints = false
+        return view
+    }()
+    
     private lazy var favoriteButton: UIButton = {
         let button = UIButton(type: .custom)
         button.setImage(UIImage(named: "greyBall"), for: .normal)
@@ -153,39 +179,56 @@ class PokemonCellView: UIView {
     
     // MARK: - Setup UI
     private func setupUI() {
-        addSubview(pokemonImageView)
-        addSubview(numberLabel)
-        addSubview(nameLabel)
-        addSubview(typesStackView)
+        // 建立層級結構
+        addSubview(imageBackgroundView)
+        imageBackgroundView.addSubview(pokemonImageView)
+        addSubview(contentStackView)
         addSubview(favoriteButton)
         
+        // 將 numberLabel 和 nameLabel 放入 titleContainerView
+        titleContainerView.addSubview(numberLabel)
+        titleContainerView.addSubview(nameLabel)
+        
+        // 將 titleContainerView 和 typesStackView 加入 contentStackView
+        contentStackView.addArrangedSubview(titleContainerView)
+        contentStackView.addArrangedSubview(typesStackView)
+        
         NSLayoutConstraint.activate([
-            // Pokemon Image View (左側)
-            pokemonImageView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
-            pokemonImageView.centerYAnchor.constraint(equalTo: centerYAnchor),
-            pokemonImageView.widthAnchor.constraint(equalToConstant: 60),
-            pokemonImageView.heightAnchor.constraint(equalToConstant: 60),
+            // Image Background View (60x60 灰色背景)
+            imageBackgroundView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
+            imageBackgroundView.centerYAnchor.constraint(equalTo: centerYAnchor),
+            imageBackgroundView.widthAnchor.constraint(equalToConstant: 60),
+            imageBackgroundView.heightAnchor.constraint(equalToConstant: 60),
             
-            // Favorite Button (右側)
+            // Pokemon Image View (50x50，置中於背景中)
+            pokemonImageView.centerXAnchor.constraint(equalTo: imageBackgroundView.centerXAnchor),
+            pokemonImageView.centerYAnchor.constraint(equalTo: imageBackgroundView.centerYAnchor),
+            pokemonImageView.widthAnchor.constraint(equalToConstant: 50),
+            pokemonImageView.heightAnchor.constraint(equalToConstant: 50),
+            
+            // Favorite Button (右側，垂直置中)
             favoriteButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
             favoriteButton.centerYAnchor.constraint(equalTo: centerYAnchor),
             favoriteButton.widthAnchor.constraint(equalToConstant: 32),
             favoriteButton.heightAnchor.constraint(equalToConstant: 32),
             
-            // Number Label
-            numberLabel.topAnchor.constraint(equalTo: topAnchor, constant: 16),
-            numberLabel.leadingAnchor.constraint(equalTo: pokemonImageView.trailingAnchor, constant: 12),
+            // Content StackView (中間，垂直置中)
+            contentStackView.leadingAnchor.constraint(equalTo: imageBackgroundView.trailingAnchor, constant: 12),
+            contentStackView.trailingAnchor.constraint(equalTo: favoriteButton.leadingAnchor, constant: -8),
+            contentStackView.centerYAnchor.constraint(equalTo: centerYAnchor),
             
-            // Name Label
-            nameLabel.topAnchor.constraint(equalTo: numberLabel.bottomAnchor, constant: 4),
-            nameLabel.leadingAnchor.constraint(equalTo: pokemonImageView.trailingAnchor, constant: 12),
-            nameLabel.trailingAnchor.constraint(equalTo: favoriteButton.leadingAnchor, constant: -8),
+            // Title Container 內部佈局
+            numberLabel.topAnchor.constraint(equalTo: titleContainerView.topAnchor),
+            numberLabel.leadingAnchor.constraint(equalTo: titleContainerView.leadingAnchor),
+            numberLabel.bottomAnchor.constraint(equalTo: titleContainerView.bottomAnchor),
+            
+            nameLabel.leadingAnchor.constraint(equalTo: numberLabel.trailingAnchor, constant: 6),
+            nameLabel.centerYAnchor.constraint(equalTo: numberLabel.centerYAnchor),
+            nameLabel.trailingAnchor.constraint(lessThanOrEqualTo: titleContainerView.trailingAnchor),
             
             // Types Stack View
-            typesStackView.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 6),
-            typesStackView.leadingAnchor.constraint(equalTo: pokemonImageView.trailingAnchor, constant: 12),
-            typesStackView.trailingAnchor.constraint(equalTo: favoriteButton.leadingAnchor, constant: -8),
             typesStackView.heightAnchor.constraint(equalToConstant: 22),
+            typesStackView.widthAnchor.constraint(equalTo: contentStackView.widthAnchor),
         ])
     }
     
@@ -195,8 +238,8 @@ class PokemonCellView: UIView {
         numberLabel.text = "#\(pokemon.id)"
         nameLabel.text = pokemon.name
         
-        // TODO: 載入圖片
-        pokemonImageView.backgroundColor = .systemGray5
+        // 載入 Pokemon 圖片
+        ImageLoader.shared.loadImage(from: pokemon.imageURL, into: pokemonImageView)
         
         // 設定屬性標籤
         typesStackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
@@ -206,8 +249,9 @@ class PokemonCellView: UIView {
         }
         
         // 設定收藏狀態
-        favoriteButton.isSelected = isFavorited(id: pokemon.id)
+        favoriteButton.isSelected = FavoriteManager.shared.isFavorited(id: pokemon.id)
     }
+    
     
     // MARK: - Create Type Label
     private func createTypeLabel(type: String) -> UILabel {
@@ -218,54 +262,18 @@ class PokemonCellView: UIView {
         label.textAlignment = .center
         label.layer.cornerRadius = 6
         label.clipsToBounds = true
-        label.backgroundColor = getTypeColor(type: type)
+        label.backgroundColor = AppColor.colorForType(type)
         
         return label
-    }
-    
-    // MARK: - Type Colors
-    private func getTypeColor(type: String) -> UIColor {
-        switch type.lowercased() {
-        case "grass": return UIColor(red: 0.48, green: 0.78, blue: 0.27, alpha: 1.0)
-        case "poison": return UIColor(red: 0.64, green: 0.25, blue: 0.64, alpha: 1.0)
-        case "fire": return UIColor(red: 0.93, green: 0.51, blue: 0.19, alpha: 1.0)
-        case "water": return UIColor(red: 0.25, green: 0.53, blue: 0.96, alpha: 1.0)
-        default: return .systemGray
-        }
     }
     
     // MARK: - Favorite Actions
     @objc private func favoriteTapped() {
         guard let id = pokemonId else { return }
         
-        favoriteButton.isSelected.toggle()
-        
-        if favoriteButton.isSelected {
-            addFavorite(id: id)
-        } else {
-            removeFavorite(id: id)
-        }
-    }
-    
-    private func isFavorited(id: Int) -> Bool {
-        let favorites = UserDefaults.standard.array(forKey: "FavoritePokemon") as? [Int] ?? []
-        return favorites.contains(id)
-    }
-    
-    private func addFavorite(id: Int) {
-        var favorites = UserDefaults.standard.array(forKey: "FavoritePokemon") as? [Int] ?? []
-        if !favorites.contains(id) {
-            favorites.append(id)
-            UserDefaults.standard.set(favorites, forKey: "FavoritePokemon")
-        }
-    }
-    
-    private func removeFavorite(id: Int) {
-        var favorites = UserDefaults.standard.array(forKey: "FavoritePokemon") as? [Int] ?? []
-        if let index = favorites.firstIndex(of: id) {
-            favorites.remove(at: index)
-            UserDefaults.standard.set(favorites, forKey: "FavoritePokemon")
-        }
+        // 使用 FavoriteManager 切換收藏狀態
+        let isFavorited = FavoriteManager.shared.toggleFavorite(id: id)
+        favoriteButton.isSelected = isFavorited
     }
 }
 

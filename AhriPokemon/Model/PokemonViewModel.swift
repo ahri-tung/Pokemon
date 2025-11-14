@@ -4,70 +4,85 @@
 //
 //  Created by 鄒雨彤 on 2025/11/14.
 //
-//
-//import Foundation
-//
-//// 為了在 View 中顯示而組合的資料結構
-//// 它符合 Identifiable，這樣 List 才能辨識它
-//struct PokemonDisplayData: Identifiable {
-//    let id: Int
-//    let name: String
-//    let types: [String]
-//    let imageURL: URL?
-//}
-//
-//// 標記 @MainActor 可以確保所有
-//// @Published 屬性的變更都在主執行緒上
-//@MainActor
-//class PokemonViewModel: ObservableObject {
-//    
-//    // @Published 會在資料變更時「自動通知」SwiftUI View 更新
-//    @Published var pokemons: [PokemonDisplayData] = []
-//    @Published var isLoading = false
-//    @Published var errorMessage: String?
-//    
-//    private let networkManager = NetworkManager.shared
-//    
-//    // ViewModel 的核心邏S輯函式
-//    func fetchFirstNinePokemon() async {
-//        isLoading = true
-//        errorMessage = nil
-//        
-//        do {
-//            // 1. 取得列表 (使用可重複的 NetworkManager)
-//            let listURL = ApiEndpoints.getPokemonList(limit: 9)
-//            let listResponse = try await networkManager.fetch(listURL, as: PokemonListResponse.self)
-//            
-//            // 暫時存放的陣列
-//            var loadedPokemons: [PokemonDisplayData] = []
-//            
-//            // 2. 遍歷列表，取得每一筆的詳細資料
-//            for item in listResponse.results {
-//                guard let id = item.id else { continue }
-//                
-//                let detailURL = ApiEndpoints.getPokemonDetail(id: id)
-//                
-//                // 再次使用可重複的 NetworkManager
-//                let detail = try await networkManager.fetch(detailURL, as: PokemonDetail.self)
-//                
-//                // 3. 組合 View 需要的資料
-//                let displayData = PokemonDisplayData(
-//                    id: detail.id,
-//                    name: detail.name.capitalized, // 首字母大寫
-//                    types: detail.types.map { $0.type.name },
-//                    imageURL: URL(string: detail.sprites.other.officialArtwork.frontDefault)
-//                )
-//                loadedPokemons.append(displayData)
-//            }
-//            
-//            // 4. 一次性更新 @Published 屬性，觸發 UI 刷新
-//            self.pokemons = loadedPokemons
-//            
-//        } catch {
-//            // 處理所有可能的錯誤
-//            self.errorMessage = "資料載入失敗: \(error.localizedDescription)"
-//        }
-//        
-//        isLoading = false
-//    }
-//}
+
+import Foundation
+
+// MARK: - Pokemon 顯示資料模型
+struct PokemonDisplayData {
+    let id: Int
+    let name: String
+    let types: [String]
+    let imageURL: String
+}
+
+// MARK: - Pokemon ViewModel (for UIKit)
+class PokemonViewModel {
+    
+    private let networkManager = NetworkManager.shared
+    
+    // MARK: - 取得前 N 個 Pokemon 的資料
+    /**
+     取得指定數量的 Pokemon 資料
+     - Parameter limit: 要取得的數量
+     - Parameter offset: 起始位置（預設為 0）
+     - Returns: PokemonDisplayData 陣列
+     */
+    func fetchPokemons(limit: Int, offset: Int = 0) async throws -> [PokemonDisplayData] {
+        // 1. 取得 Pokemon 列表
+        let listURL = ApiEndpoints.getPokemonList(limit: limit, offset: offset)
+        let listResponse = try await networkManager.fetch(listURL, as: PokemonListResponse.self)
+        
+        // 2. 並行取得所有 Pokemon 的詳細資料（提升效能）
+        let pokemonDetails = try await withThrowingTaskGroup(of: (Int, PokemonDetail).self) { group in
+            // 為每個 Pokemon 創建一個並行任務
+            for item in listResponse.results {
+                guard let id = item.id else { continue }
+                
+                group.addTask {
+                    let detailURL = ApiEndpoints.getPokemonDetail(id: id)
+                    let detail = try await self.networkManager.fetch(detailURL, as: PokemonDetail.self)
+                    return (id, detail)
+                }
+            }
+            
+            // 收集所有結果
+            var results: [(Int, PokemonDetail)] = []
+            for try await result in group {
+                results.append(result)
+            }
+            return results
+        }
+        
+        // 3. 按照 ID 排序並轉換成 PokemonDisplayData
+        let sortedDetails = pokemonDetails.sorted { $0.0 < $1.0 }
+        
+        let displayData = sortedDetails.map { (_, detail) in
+            PokemonDisplayData(
+                id: detail.id,
+                name: detail.name.uppercased(), // 全部大寫以符合設計
+                types: detail.types.map { $0.type.name.capitalized }, // 首字母大寫
+                imageURL: detail.sprites.other.officialArtwork.frontDefault
+            )
+        }
+        
+        return displayData
+    }
+    
+    // MARK: - 取得單一 Pokemon 詳細資料
+    /**
+     取得單一 Pokemon 的詳細資料
+     - Parameter id: Pokemon ID
+     - Returns: PokemonDisplayData
+     */
+    func fetchPokemonDetail(id: Int) async throws -> PokemonDisplayData {
+        let detailURL = ApiEndpoints.getPokemonDetail(id: id)
+        let detail = try await networkManager.fetch(detailURL, as: PokemonDetail.self)
+        
+        return PokemonDisplayData(
+            id: detail.id,
+            name: detail.name.uppercased(),
+            types: detail.types.map { $0.type.name.capitalized },
+            imageURL: detail.sprites.other.officialArtwork.frontDefault
+        )
+    }
+}

@@ -7,21 +7,11 @@
 
 import UIKit
 
-// MARK: - Pokemon 顯示資料模型
-struct PokemonDisplayData {
-    let id: Int
-    let name: String
-    let types: [String]
-    let imageURL: String
-}
-
 // MARK: - HomePage ViewController
 class HomePage: UIViewController {
     
     // MARK: - Properties
-    private var featuredPokemons: [PokemonDisplayData] = []
-    private var pokemonGroups: [[PokemonDisplayData]] = []  // 分組後的資料
-    private let networkManager = NetworkManager.shared
+    private let viewModel = HomeViewModel()
     
     // Section Header View
     private lazy var featuredHeaderView: UIView = {
@@ -73,12 +63,13 @@ class HomePage: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
-        fetchFeaturedPokemons()
+        setupViewModelBindings()
+        fetchData()
     }
     
     // MARK: - Setup
     private func setupUI() {
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .systemGray6
         
         // 設定 Navigation Title
         title = "Pokédex"
@@ -96,8 +87,8 @@ class HomePage: UIViewController {
         NSLayoutConstraint.activate([
             // Featured Header View
             featuredHeaderView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 16),
-            featuredHeaderView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 10),
-            featuredHeaderView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -10),
+            featuredHeaderView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 30),
+            featuredHeaderView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -30),
             featuredHeaderView.heightAnchor.constraint(equalToConstant: 30),
             
             // Featured Title Label
@@ -111,33 +102,36 @@ class HomePage: UIViewController {
             // Collection View
             collectionView.topAnchor.constraint(equalTo: featuredHeaderView.bottomAnchor, constant: 16),
             collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 10),
-            collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -10),
+            collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: 0),
             collectionView.heightAnchor.constraint(equalToConstant: 280)
         ])
     }
     
-    // MARK: - Data Fetching (使用寫死的假資料)
-    private func fetchFeaturedPokemons() {
-        // TODO: 之後接 API，現在先用假資料
-        featuredPokemons = [
-            PokemonDisplayData(id: 1, name: "BULBASAUR", types: ["Grass", "Poison"], imageURL: ""),
-            PokemonDisplayData(id: 2, name: "IVYSAUR", types: ["Grass", "Poison"], imageURL: ""),
-            PokemonDisplayData(id: 3, name: "VENUSAUR", types: ["Grass", "Poison"], imageURL: ""),
-            PokemonDisplayData(id: 4, name: "CHARMANDER", types: ["Fire"], imageURL: ""),
-            PokemonDisplayData(id: 5, name: "CHARMELEON", types: ["Fire"], imageURL: ""),
-            PokemonDisplayData(id: 6, name: "CHARIZARD", types: ["Fire", "Flying"], imageURL: ""),
-            PokemonDisplayData(id: 7, name: "SQUIRTLE", types: ["Water"], imageURL: ""),
-            PokemonDisplayData(id: 8, name: "WARTORTLE", types: ["Water"], imageURL: ""),
-            PokemonDisplayData(id: 9, name: "BLASTOISE", types: ["Water"], imageURL: ""),
-        ]
-        
-        // 將 9 個 Pokemon 分成 3 組，每組 3 個
-        pokemonGroups = stride(from: 0, to: featuredPokemons.count, by: 3).map {
-            Array(featuredPokemons[$0..<min($0 + 3, featuredPokemons.count)])
+    // MARK: - Setup ViewModel Bindings
+    private func setupViewModelBindings() {
+        // 當資料更新時，重新載入 CollectionView
+        viewModel.onDataUpdated = { [weak self] in
+            self?.collectionView.reloadData()
         }
         
-        // 重新載入 CollectionView
-        collectionView.reloadData()
+        // 當發生錯誤時，顯示錯誤訊息
+        viewModel.onError = { [weak self] errorMessage in
+            // TODO: 顯示錯誤 Alert 給使用者
+            print("錯誤: \(errorMessage)")
+        }
+        
+        // 當載入狀態改變時（可以顯示/隱藏 loading indicator）
+        viewModel.onLoadingStateChanged = { [weak self] isLoading in
+            // TODO: 顯示/隱藏 loading indicator
+            print(isLoading ? "載入中..." : "載入完成")
+        }
+    }
+    
+    // MARK: - Data Fetching
+    private func fetchData() {
+        Task {
+            await viewModel.fetchFeaturedPokemons()
+        }
     }
     
     // MARK: - Actions
@@ -151,7 +145,7 @@ class HomePage: UIViewController {
 extension HomePage: UICollectionViewDataSource, UICollectionViewDelegate, UICollectionViewDelegateFlowLayout {
     
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        return pokemonGroups.count  // 顯示 3 個組
+        return viewModel.pokemonGroups.count
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
@@ -159,7 +153,7 @@ extension HomePage: UICollectionViewDataSource, UICollectionViewDelegate, UIColl
             return UICollectionViewCell()
         }
         
-        let group = pokemonGroups[indexPath.item]
+        let group = viewModel.pokemonGroups[indexPath.item]
         cell.configure(with: group)
         
         return cell
