@@ -7,53 +7,72 @@
 
 import Foundation
 
+// MARK: - API Endpoints
+/// PokeAPI 的所有端點管理
 struct ApiEndpoints {
     
     static let baseURL = "https://pokeapi.co/api/v2/"
     
-    //get HomePage Section1 Featured Pokemon Section
-    //- [cite_start]limit: 您想要的數量 (每頁數量) [cite: 1]
-    //- [cite_start]offset: 起始位置 (預設為 0) [cite: 1]
-    //- Returns: 完整的 API URL 字串
-    //- [cite_start]對應 API: GET /pokemon?limit={limit}&offset={offset} [cite: 1]
-    static func getPokemonList(limit: Int, offset: Int = 0) -> String {
-            return "\(baseURL)pokemon?limit=\(limit)&offset=\(offset)"
-        }
-    
+    // MARK: - Pokemon Endpoints
     
     /**
-         取得 Pokemon 詳細資訊
-         - [cite_start]Parameter id: Pokemon ID [cite: 1]
-         - Returns: 完整的 API URL 字串
-         - [cite_start]對應 API: GET /pokemon/{id} [cite: 1]
-         */
-        static func getPokemonDetail(id: Int) -> String {
-            return "\(baseURL)pokemon/\(id)"
-        }
-        
-        //[cite_start]// 根據您的 API.txt [cite: 1]，您也可以在這裡加入其他函式
-        
-        /**
-         [cite_start]取得 Type 列表 [cite: 1]
-         */
-        static func getTypeList(limit: Int, offset: Int = 0) -> String {
-            return "\(baseURL)type?limit=\(limit)&offset=\(offset)"
-        }
-        
-        /**
-         [cite_start]取得 Region 列表 [cite: 1]
-         */
-        static func getRegionList() -> String {
-            return "\(baseURL)region/"
-        }
-        
-        /**
-         [cite_start]取得 Region 詳細資訊 [cite: 1]
-         */
-        static func getRegionDetail(id: Int) -> String {
-            return "\(baseURL)region/\(id)"
-        }
+     取得 Pokemon 列表
+     - Parameter limit: 每頁數量
+     - Parameter offset: 起始位置（預設為 0）
+     - Returns: 完整的 API URL 字串
+     - API: `GET /pokemon?limit={limit}&offset={offset}`
+     */
+    static func getPokemonList(limit: Int, offset: Int = 0) -> String {
+        return "\(baseURL)pokemon?limit=\(limit)&offset=\(offset)"
+    }
     
-    // Search limit = 100000
+    /**
+     取得 Pokemon 詳細資訊
+     - Parameter id: Pokemon ID
+     - Returns: 完整的 API URL 字串
+     - API: `GET /pokemon/{id}`
+     */
+    static func getPokemonDetail(id: Int) -> String {
+        return "\(baseURL)pokemon/\(id)"
+    }
+    
+    /**
+     取得所有 Pokemon（用於搜尋功能）
+     - Note: limit 設為 100000 以獲取所有 Pokemon
+     */
     static let allPokemonURL = "\(baseURL)pokemon?limit=100000&offset=0"
+    
+    // MARK: - Type Endpoints
+    
+    /**
+     取得 Type 列表
+     - Parameter limit: 每頁數量（預設 50）
+     - Parameter offset: 起始位置（預設 0）
+     - Returns: 完整的 API URL 字串
+     - API: `GET /type?limit={limit}&offset={offset}`
+     */
+    static func getTypeList(limit: Int = 50, offset: Int = 0) -> String {
+        return "\(baseURL)type?limit=\(limit)&offset=\(offset)"
+    }
+    
+    // MARK: - Region Endpoints
+    
+    /**
+     取得 Region 列表
+     - Returns: 完整的 API URL 字串
+     - API: `GET /region`
+     */
+    static func getRegionList() -> String {
+        return "\(baseURL)region/"
+    }
+    
+    /**
+     取得 Region 詳細資訊
+     - Parameter id: Region ID
+     - Returns: 完整的 API URL 字串
+     - API: `GET /region/{id}`
+     */
+    static func getRegionDetail(id: Int) -> String {
+        return "\(baseURL)region/\(id)"
+    }
 }

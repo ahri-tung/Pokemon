@@ -6,12 +6,28 @@
 //
 
 import SwiftUI
+import UIKit
 
 @main
 struct AhriPokemonApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            HomePageWrapper()
+                .ignoresSafeArea()
         }
+    }
+}
+
+// MARK: - SwiftUI Wrapper for UIKit HomePage
+struct HomePageWrapper: UIViewControllerRepresentable {
+    
+    func makeUIViewController(context: Context) -> UINavigationController {
+        let homeVC = HomePage()
+        let navController = UINavigationController(rootViewController: homeVC)
+        return navController
+    }
+    
+    func updateUIViewController(_ uiViewController: UINavigationController, context: Context) {
+        // 不需要更新
     }
 }

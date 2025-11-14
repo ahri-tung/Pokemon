@@ -1,5 +1,5 @@
 //
-//  PokemonViewModel.swift
+//  PokemonService.swift
 //  AhriPokemon
 //
 //  Created by 鄒雨彤 on 2025/11/14.
@@ -7,20 +7,13 @@
 
 import Foundation
 
-// MARK: - Pokemon 顯示資料模型
-struct PokemonDisplayData {
-    let id: Int
-    let name: String
-    let types: [String]
-    let imageURL: String
-}
-
-// MARK: - Pokemon ViewModel (for UIKit)
-class PokemonViewModel {
+// MARK: - Pokemon Service
+/// 負責 Pokemon 相關的網路請求和資料處理
+class PokemonService {
     
     private let networkManager = NetworkManager.shared
     
-    // MARK: - 取得前 N 個 Pokemon 的資料
+    // MARK: - 取得 Pokemon 列表
     /**
      取得指定數量的 Pokemon 資料
      - Parameter limit: 要取得的數量
@@ -30,7 +23,7 @@ class PokemonViewModel {
     func fetchPokemons(limit: Int, offset: Int = 0) async throws -> [PokemonDisplayData] {
         // 1. 取得 Pokemon 列表
         let listURL = ApiEndpoints.getPokemonList(limit: limit, offset: offset)
-        let listResponse = try await networkManager.fetch(listURL, as: PokemonListResponse.self)
+        let listResponse = try await networkManager.fetch(listURL, as: APIListResponse<APIListItem>.self)
         
         // 2. 並行取得所有 Pokemon 的詳細資料（提升效能）
         let pokemonDetails = try await withThrowingTaskGroup(of: (Int, PokemonDetail).self) { group in
@@ -59,8 +52,8 @@ class PokemonViewModel {
         let displayData = sortedDetails.map { (_, detail) in
             PokemonDisplayData(
                 id: detail.id,
-                name: detail.name.uppercased(), // 全部大寫以符合設計
-                types: detail.types.map { $0.type.name.capitalized }, // 首字母大寫
+                name: detail.name.uppercased(),
+                types: detail.types.map { $0.type.name.capitalized },
                 imageURL: detail.sprites.other.officialArtwork.frontDefault
             )
         }
@@ -85,4 +78,20 @@ class PokemonViewModel {
             imageURL: detail.sprites.other.officialArtwork.frontDefault
         )
     }
+    
+    // MARK: - 取得 Pokemon 類型列表
+    /**
+     從 API 獲取所有 Pokemon 類型
+     - Parameter limit: 要取得的數量（預設 50）
+     - Parameter offset: 起始位置（預設 0）
+     - Returns: 類型名稱陣列（已排序）
+     */
+    func fetchTypes(limit: Int = 50, offset: Int = 0) async throws -> [String] {
+        let url = ApiEndpoints.getTypeList(limit: limit, offset: offset)
+        let response = try await networkManager.fetch(url, as: APIListResponse<APIListItem>.self)
+        
+        // 提取類型名稱並排序
+        return response.results.map { $0.name }.sorted()
+    }
 }
+

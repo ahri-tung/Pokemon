@@ -11,11 +11,12 @@ import Foundation
 class HomeViewModel {
     
     // MARK: - Properties
-    private let pokemonViewModel = PokemonViewModel()
+    private let pokemonService = PokemonService()
     
     // 資料屬性
     private(set) var featuredPokemons: [PokemonDisplayData] = []
     private(set) var pokemonGroups: [[PokemonDisplayData]] = []
+    private(set) var pokemonTypes: [String] = []
     
     // 狀態屬性
     private(set) var isLoading = false
@@ -23,8 +24,36 @@ class HomeViewModel {
     
     // MARK: - Callbacks (通知 View 更新)
     var onDataUpdated: (() -> Void)?
+    var onTypesUpdated: (() -> Void)?
     var onError: ((String) -> Void)?
     var onLoadingStateChanged: ((Bool) -> Void)?
+    
+    // MARK: - 取得 Pokemon 類型
+    /**
+     從 API 獲取所有 Pokemon 類型
+     */
+    func fetchPokemonTypes() async {
+        do {
+            let types = try await pokemonService.fetchTypes()
+            
+            await MainActor.run {
+                self.pokemonTypes = types
+                print("✅ 成功獲取 \(types.count) 種 Pokemon 類型")
+                print("類型列表: \(types.joined(separator: ", "))")
+                
+                // 通知 View 更新
+                self.onTypesUpdated?()
+            }
+            
+        } catch {
+            let errorMsg = "獲取 Pokemon 類型失敗: \(error.localizedDescription)"
+            
+            await MainActor.run {
+                print("❌ \(errorMsg)")
+                self.onError?(errorMsg)
+            }
+        }
+    }
     
     // MARK: - 取得首頁精選 Pokemon
     /**
@@ -36,7 +65,7 @@ class HomeViewModel {
         
         do {
             // 1. 從 API 獲取前 9 個 Pokemon
-            let pokemons = try await pokemonViewModel.fetchPokemons(limit: 9, offset: 0)
+            let pokemons = try await pokemonService.fetchPokemons(limit: 9, offset: 0)
             
             // 2. 打印獲取到的資料（Debug 用）
             logFetchedPokemons(pokemons)

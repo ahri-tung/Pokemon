@@ -34,7 +34,7 @@ class NetworkManager {
     /**
      通用的非同步下載與解碼函式 (可重複使用)
      - Parameter urlString: 要抓取的 API URL 字串
-     - Parameter type: 要解碼成的 Codable 型別 (例如 PokemonListResponse.self)
+     - Parameter type: 要解碼成的 Codable 型別 (例如 APIListResponse<APIListItem>.self)
      - Returns: 解碼後的物件
      */
     func fetch<T: Codable>(_ urlString: String, as type: T.Type) async throws -> T {

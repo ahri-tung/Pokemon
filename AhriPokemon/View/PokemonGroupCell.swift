@@ -28,7 +28,7 @@ class PokemonGroupCell: UICollectionViewCell {
     private lazy var stackView: UIStackView = {
         let stack = UIStackView()
         stack.axis = .vertical
-        stack.spacing = 4  // Pokemon 之間的間距
+        stack.spacing = 0  // Pokemon 之間的間距
         stack.distribution = .fill  // 改為 .fill，讓每個 view 根據自己的高度
         stack.translatesAutoresizingMaskIntoConstraints = false
         return stack
@@ -210,7 +210,7 @@ class PokemonCellView: UIView {
             favoriteButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
             favoriteButton.centerYAnchor.constraint(equalTo: centerYAnchor),
             favoriteButton.widthAnchor.constraint(equalToConstant: 32),
-            favoriteButton.heightAnchor.constraint(equalToConstant: 32),
+            favoriteButton.heightAnchor.constraint(equalToConstant: 30),
             
             // Content StackView (中間，垂直置中)
             contentStackView.leadingAnchor.constraint(equalTo: imageBackgroundView.trailingAnchor, constant: 12),
@@ -277,3 +277,12 @@ class PokemonCellView: UIView {
     }
 }
 
+// MARK: - Previews (for Xcode Canvas)
+#if DEBUG
+import SwiftUI
+
+@available(iOS 17.0, *)
+#Preview("Home Page") {
+    UINavigationController(rootViewController: HomePage())
+}
+#endif
