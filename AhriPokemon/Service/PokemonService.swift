@@ -8,7 +8,7 @@
 import Foundation
 
 // MARK: - Pokemon Service
-/// 負責 Pokemon 相關的網路請求和資料處理
+/// 負責 Pokemon 相關的網路請求（只處理 API 請求，不做資料轉換）
 class PokemonService {
     
     private let networkManager = NetworkManager.shared
@@ -18,9 +18,9 @@ class PokemonService {
      取得指定數量的 Pokemon 資料
      - Parameter limit: 要取得的數量
      - Parameter offset: 起始位置（預設為 0）
-     - Returns: PokemonDisplayData 陣列
+     - Returns: PokemonDetail 陣列（API 原始資料）
      */
-    func fetchPokemons(limit: Int, offset: Int = 0) async throws -> [PokemonDisplayData] {
+    func fetchPokemons(limit: Int, offset: Int = 0) async throws -> [PokemonDetail] {
         // 1. 取得 Pokemon 列表
         let listURL = ApiEndpoints.getPokemonList(limit: limit, offset: offset)
         let listResponse = try await networkManager.fetch(listURL, as: APIListResponse<APIListItem>.self)
@@ -46,37 +46,10 @@ class PokemonService {
             return results
         }
         
-        // 3. 按照 ID 排序並轉換成 PokemonDisplayData
-        let sortedDetails = pokemonDetails.sorted { $0.0 < $1.0 }
+        // 3. 按照 ID 排序並返回
+        let sortedDetails = pokemonDetails.sorted { $0.0 < $1.0 }.map { $0.1 }
         
-        let displayData = sortedDetails.map { (_, detail) in
-            PokemonDisplayData(
-                id: detail.id,
-                name: detail.name.uppercased(),
-                types: detail.types.map { $0.type.name.capitalized },
-                imageURL: detail.sprites.other.officialArtwork.frontDefault
-            )
-        }
-        
-        return displayData
-    }
-    
-    // MARK: - 取得單一 Pokemon 詳細資料
-    /**
-     取得單一 Pokemon 的詳細資料
-     - Parameter id: Pokemon ID
-     - Returns: PokemonDisplayData
-     */
-    func fetchPokemonDetail(id: Int) async throws -> PokemonDisplayData {
-        let detailURL = ApiEndpoints.getPokemonDetail(id: id)
-        let detail = try await networkManager.fetch(detailURL, as: PokemonDetail.self)
-        
-        return PokemonDisplayData(
-            id: detail.id,
-            name: detail.name.uppercased(),
-            types: detail.types.map { $0.type.name.capitalized },
-            imageURL: detail.sprites.other.officialArtwork.frontDefault
-        )
+        return sortedDetails
     }
     
     // MARK: - 取得 Pokemon 類型列表
@@ -84,14 +57,13 @@ class PokemonService {
      從 API 獲取所有 Pokemon 類型
      - Parameter limit: 要取得的數量（預設 50）
      - Parameter offset: 起始位置（預設 0）
-     - Returns: 類型名稱陣列（已排序）
+     - Returns: APIListResponse<APIListItem>（API 原始資料）
      */
-    func fetchTypes(limit: Int = 50, offset: Int = 0) async throws -> [String] {
+    func fetchTypes(limit: Int = 50, offset: Int = 0) async throws -> APIListResponse<APIListItem> {
         let url = ApiEndpoints.getTypeList(limit: limit, offset: offset)
         let response = try await networkManager.fetch(url, as: APIListResponse<APIListItem>.self)
         
-        // 提取類型名稱並排序
-        return response.results.map { $0.name }.sorted()
+        return response
     }
 }
 

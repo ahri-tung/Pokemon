@@ -34,7 +34,11 @@ class HomeViewModel {
      */
     func fetchPokemonTypes() async {
         do {
-            let types = try await pokemonService.fetchTypes()
+            // 從 Service 獲取原始資料
+            let response = try await pokemonService.fetchTypes()
+            
+            // 轉換：提取類型名稱並排序
+            let types = response.results.map { $0.name }.sorted()
             
             await MainActor.run {
                 self.pokemonTypes = types
@@ -64,18 +68,23 @@ class HomeViewModel {
         await updateLoadingState(true)
         
         do {
-            // 1. 從 API 獲取前 9 個 Pokemon
-            let pokemons = try await pokemonService.fetchPokemons(limit: 9, offset: 0)
+            // 1. 從 Service 獲取原始資料
+            let pokemonDetails = try await pokemonService.fetchPokemons(limit: 9, offset: 0)
             
-            // 2. 打印獲取到的資料（Debug 用）
-            logFetchedPokemons(pokemons)
+            // 2. 轉換：PokemonDetail -> PokemonDisplayData
+            let displayData = pokemonDetails.map { detail in
+                convertToDisplayData(detail)
+            }
             
-            // 3. 處理資料：分組
-            let groups = groupPokemons(pokemons, groupSize: 3)
+            // 3. 打印獲取到的資料（Debug 用）
+            logFetchedPokemons(displayData)
             
-            // 4. 更新資料
+            // 4. 處理資料：分組
+            let groups = groupPokemons(displayData, groupSize: 3)
+            
+            // 5. 更新資料
             await MainActor.run {
-                self.featuredPokemons = pokemons
+                self.featuredPokemons = displayData
                 self.pokemonGroups = groups
                 self.errorMessage = nil
                 
@@ -103,6 +112,20 @@ class HomeViewModel {
     }
     
     // MARK: - Private Helper Methods
+    
+    /**
+     轉換：PokemonDetail -> PokemonDisplayData
+     - Parameter detail: API 原始資料
+     - Returns: UI 顯示用的資料
+     */
+    private func convertToDisplayData(_ detail: PokemonDetail) -> PokemonDisplayData {
+        return PokemonDisplayData(
+            id: detail.id,
+            name: detail.name.uppercased(),
+            types: detail.types.map { $0.type.name.capitalized },
+            imageURL: detail.sprites.other.officialArtwork.frontDefault
+        )
+    }
     
     /**
      將 Pokemon 陣列分組
