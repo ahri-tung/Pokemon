@@ -1,0 +1,49 @@
+//
+//  PokemonDetail.swift
+//  AhriPokemon
+//
+//  Created by 鄒雨彤 on 2025/11/14.
+//
+
+import Foundation
+
+
+// 3. 詳細資料 API 的回應
+struct PokemonDetail: Codable {
+    let id: Int
+    let name: String // <-- 根據 JSON，我們可以加入 name
+    let types: [TypeElement]
+    let sprites: SpriteInfo
+}
+
+// 4. "types" 陣列中的項目
+struct TypeElement: Codable {
+    let slot: Int
+    let type: TypeInfo
+}
+
+// 5. "type" 物件
+struct TypeInfo: Codable {
+    let name: String
+}
+
+// 6. "sprites" 物件 (圖片)
+struct SpriteInfo: Codable {
+    let other: OtherSprites
+}
+
+// 7. "other" 物件
+struct OtherSprites: Codable {
+    // 官方美術圖
+    let officialArtwork: OfficialArtwork
+
+    enum CodingKeys: String, CodingKey {
+        case officialArtwork = "official-artwork"
+    }
+}
+
+// 8. "officialArtwork" 物件
+struct OfficialArtwork: Codable {
+    // 圖片 URL 在這裡
+    let front_default: String
+}
