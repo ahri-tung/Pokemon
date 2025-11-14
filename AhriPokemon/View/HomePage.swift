@@ -112,7 +112,7 @@ class HomePage: UIViewController {
             collectionView.topAnchor.constraint(equalTo: featuredHeaderView.bottomAnchor, constant: 16),
             collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 10),
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -10),
-            collectionView.heightAnchor.constraint(equalToConstant: 250) 
+            collectionView.heightAnchor.constraint(equalToConstant: 280)
         ])
     }
     
