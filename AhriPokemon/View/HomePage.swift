@@ -7,6 +7,7 @@
 
 import UIKit
 
+
 // MARK: - HomePage ViewController
 class HomePage: UIViewController {
     
@@ -189,7 +190,7 @@ class HomePage: UIViewController {
         view.backgroundColor = .systemGray6
         
         // 設定 Navigation Title
-        title = "Pokédex"
+        title = ""
         navigationController?.navigationBar.prefersLargeTitles = false
         
         // 添加 ScrollView 和 ContentView
@@ -328,8 +329,12 @@ class HomePage: UIViewController {
     
     // MARK: - Actions
     @objc private func featuredSeeMoreTapped() {
-        // TODO: 導航到 Pokemon 列表頁
-        print("Featured see more tapped")
+        // 使用 UIHostingController 包裝 SwiftUI View
+        let allPokemonView = AllPokemon()
+        let hostingController = UIHostingController(rootView: allPokemonView)
+        
+        // 導航到 AllPokemon 頁面
+        navigationController?.pushViewController(hostingController, animated: true)
     }
     
     @objc private func typesSeeMoreTapped() {
