@@ -10,8 +10,14 @@ import SwiftUI
 struct AllPokemon: View {
     @Environment(\.presentationMode) var presentationMode
     
-    // MARK: - Mock Data
-    private let mockPokemons: [(name: String, number: String, types: [String], isFavorite: Bool)] = [
+    // MARK: - State
+    @State private var displayedPokemons: [(name: String, number: String, types: [String], isFavorite: Bool)] = []
+    @State private var isLoading = false
+    @State private var currentPage = 0
+    private let itemsPerPage = 20
+    
+    // MARK: - Mock Data Source (模擬完整資料庫)
+    private let allMockPokemons: [(name: String, number: String, types: [String], isFavorite: Bool)] = [
         ("Bulbasaur", "#1", ["Grass", "Poison"], false),
         ("Ivysaur", "#2", ["Grass", "Poison"], true),
         ("Venusaur", "#3", ["Grass", "Poison"], false),
@@ -41,14 +47,44 @@ struct AllPokemon: View {
         ("Sandshrew", "#27", ["Ground"], false),
         ("Sandslash", "#28", ["Ground"], false),
         ("Nidoran♀", "#29", ["Poison"], false),
-        ("Nidorina", "#30", ["Poison"], false)
+        ("Nidorina", "#30", ["Poison"], false),
+        ("Nidoqueen", "#31", ["Poison", "Ground"], false),
+        ("Nidoran♂", "#32", ["Poison"], true),
+        ("Nidorino", "#33", ["Poison"], false),
+        ("Nidoking", "#34", ["Poison", "Ground"], false),
+        ("Clefairy", "#35", ["Fairy"], true),
+        ("Clefable", "#36", ["Fairy"], false),
+        ("Vulpix", "#37", ["Fire"], false),
+        ("Ninetales", "#38", ["Fire"], true),
+        ("Jigglypuff", "#39", ["Normal", "Fairy"], false),
+        ("Wigglytuff", "#40", ["Normal", "Fairy"], false),
+        ("Zubat", "#41", ["Poison", "Flying"], false),
+        ("Golbat", "#42", ["Poison", "Flying"], false),
+        ("Oddish", "#43", ["Grass", "Poison"], true),
+        ("Gloom", "#44", ["Grass", "Poison"], false),
+        ("Vileplume", "#45", ["Grass", "Poison"], false),
+        ("Paras", "#46", ["Bug", "Grass"], false),
+        ("Parasect", "#47", ["Bug", "Grass"], false),
+        ("Venonat", "#48", ["Bug", "Poison"], false),
+        ("Venomoth", "#49", ["Bug", "Poison"], true),
+        ("Diglett", "#50", ["Ground"], false),
+        ("Dugtrio", "#51", ["Ground"], false),
+        ("Meowth", "#52", ["Normal"], true),
+        ("Persian", "#53", ["Normal"], false),
+        ("Psyduck", "#54", ["Water"], false),
+        ("Golduck", "#55", ["Water"], false),
+        ("Mankey", "#56", ["Fighting"], false),
+        ("Primeape", "#57", ["Fighting"], true),
+        ("Growlithe", "#58", ["Fire"], false),
+        ("Arcanine", "#59", ["Fire"], false),
+        ("Poliwag", "#60", ["Water"], false)
     ]
     
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 12) {
-                ForEach(mockPokemons.indices, id: \.self) { index in
-                    let pokemon = mockPokemons[index]
+                ForEach(displayedPokemons.indices, id: \.self) { index in
+                    let pokemon = displayedPokemons[index]
                     PokemonCard(
                         pokemonName: pokemon.name,
                         pokemonNumber: pokemon.number,
@@ -57,6 +93,24 @@ struct AllPokemon: View {
                         isFavorite: pokemon.isFavorite
                     )
                     .padding(.horizontal, 16)
+                    .onAppear {
+                        // 當滾動到倒數第 5 個項目時，開始載入下一頁
+                        if index == displayedPokemons.count - 5 {
+                            loadMorePokemonsIfNeeded()
+                        }
+                    }
+                }
+                
+                // 載入指示器
+                if isLoading {
+                    HStack {
+                        Spacer()
+                        ProgressView()
+                            .progressViewStyle(CircularProgressViewStyle())
+                            .scaleEffect(1.2)
+                            .padding(.vertical, 20)
+                        Spacer()
+                    }
                 }
             }
             .padding(.top, 16)
@@ -81,6 +135,46 @@ struct AllPokemon: View {
                     }
                 }
             }
+        }
+        .onAppear {
+            // 首次載入
+            if displayedPokemons.isEmpty {
+                loadMorePokemons()
+            }
+        }
+    }
+    
+    // MARK: - Pagination Methods
+    
+    /// 載入更多寶可夢資料
+    private func loadMorePokemons() {
+        guard !isLoading else { return }
+        
+        isLoading = true
+        
+        // 模擬 API 延遲
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            let startIndex = currentPage * itemsPerPage
+            let endIndex = min(startIndex + itemsPerPage, allMockPokemons.count)
+            
+            // 檢查是否還有更多資料
+            if startIndex < allMockPokemons.count {
+                let newPokemons = Array(allMockPokemons[startIndex..<endIndex])
+                displayedPokemons.append(contentsOf: newPokemons)
+                currentPage += 1
+            }
+            
+            isLoading = false
+        }
+    }
+    
+    /// 檢查是否需要載入更多資料
+    private func loadMorePokemonsIfNeeded() {
+        // 檢查是否已經載入所有資料
+        let hasMoreData = displayedPokemons.count < allMockPokemons.count
+        
+        if hasMoreData && !isLoading {
+            loadMorePokemons()
         }
     }
 }

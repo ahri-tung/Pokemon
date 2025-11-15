@@ -17,6 +17,7 @@ class HomeViewModel {
     private(set) var featuredPokemons: [PokemonDisplayData] = []
     private(set) var pokemonGroups: [[PokemonDisplayData]] = []
     private(set) var pokemonTypes: [String] = []
+    private(set) var regions: [(name: String, locationsCount: Int)] = []
     
     // 狀態屬性
     private(set) var isLoading = false
@@ -25,6 +26,7 @@ class HomeViewModel {
     // MARK: - Callbacks (通知 View 更新)
     var onDataUpdated: (() -> Void)?
     var onTypesUpdated: (() -> Void)?
+    var onRegionsUpdated: (() -> Void)?
     var onError: ((String) -> Void)?
     var onLoadingStateChanged: ((Bool) -> Void)?
     
@@ -159,6 +161,41 @@ class HomeViewModel {
         await MainActor.run {
             self.isLoading = loading
             self.onLoadingStateChanged?(loading)
+        }
+    }
+    
+    // MARK: - 取得 Regions
+    /**
+     從 API 獲取 Regions 資料（前6個）
+     */
+    func fetchRegions() async {
+        do {
+            // 從 Service 獲取 Region 詳細資料
+            let regionDetails = try await pokemonService.fetchRegions(limit: 6)
+            
+            // 轉換：提取地區名稱和 locations 數量
+            let regions = regionDetails.map { detail in
+                (name: detail.name.capitalized, locationsCount: detail.locations.count)
+            }
+            
+            await MainActor.run {
+                self.regions = regions
+                print("✅ 成功獲取 \(regions.count) 個 Region")
+                for region in regions {
+                    print("  - \(region.name): \(region.locationsCount) locations")
+                }
+                
+                // 通知 View 更新
+                self.onRegionsUpdated?()
+            }
+            
+        } catch {
+            let errorMsg = "獲取 Regions 失敗: \(error.localizedDescription)"
+            
+            await MainActor.run {
+                print("❌ \(errorMsg)")
+                self.onError?(errorMsg)
+            }
         }
     }
 }

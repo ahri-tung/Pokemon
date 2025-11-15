@@ -65,5 +65,45 @@ class PokemonService {
         
         return response
     }
+    
+    // MARK: - 取得 Region 列表
+    /**
+     從 API 獲取 Region 列表並取得詳細資料
+     - Parameter limit: 要取得的數量（預設 6）
+     - Returns: RegionDetail 陣列（包含地區名稱和 locations 數量）
+     */
+    func fetchRegions(limit: Int = 6) async throws -> [RegionDetail] {
+        // 1. 取得 Region 列表
+        let listURL = ApiEndpoints.getRegionList()
+        let listResponse = try await networkManager.fetch(listURL, as: APIListResponse<APIListItem>.self)
+        
+        // 2. 只取前 limit 個 Region
+        let limitedResults = Array(listResponse.results.prefix(limit))
+        
+        // 3. 並行取得所有 Region 的詳細資料
+        let regionDetails = try await withThrowingTaskGroup(of: (Int, RegionDetail).self) { group in
+            for item in limitedResults {
+                guard let id = item.id else { continue }
+                
+                group.addTask {
+                    let detailURL = ApiEndpoints.getRegionDetail(id: id)
+                    let detail = try await self.networkManager.fetch(detailURL, as: RegionDetail.self)
+                    return (id, detail)
+                }
+            }
+            
+            // 收集所有結果
+            var results: [(Int, RegionDetail)] = []
+            for try await result in group {
+                results.append(result)
+            }
+            return results
+        }
+        
+        // 4. 按照 ID 排序並返回
+        let sortedDetails = regionDetails.sorted { $0.0 < $1.0 }.map { $0.1 }
+        
+        return sortedDetails
+    }
 }
 

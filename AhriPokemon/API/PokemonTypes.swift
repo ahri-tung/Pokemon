@@ -48,3 +48,18 @@ struct OfficialArtwork: Codable {
     // NetworkManager 使用 .convertFromSnakeCase，所以要用 camelCase
     let frontDefault: String
 }
+
+// MARK: - Region Types
+
+// 9. Region 詳細資料 API 的回應
+struct RegionDetail: Codable {
+    let id: Int
+    let name: String
+    let locations: [LocationInfo]
+}
+
+// 10. Location 資訊
+struct LocationInfo: Codable {
+    let name: String
+    let url: String
+}

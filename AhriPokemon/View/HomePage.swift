@@ -167,16 +167,6 @@ class HomePage: UIViewController {
         return cv
     }()
     
-    // 假資料
-    private let mockRegions: [(name: String, locations: Int)] = [
-        ("Kanto", 93),
-        ("Johto", 66),
-        ("Hoenn", 107),
-        ("Sinnoh", 127),
-        ("Unova", 85),
-        ("Kalos", 72)
-    ]
-    
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -305,6 +295,11 @@ class HomePage: UIViewController {
             self?.typesCollectionView.reloadData()
         }
         
+        // 當 Region 資料更新時，重新載入 CollectionView
+        viewModel.onRegionsUpdated = { [weak self] in
+            self?.regionsCollectionView.reloadData()
+        }
+        
         // 當發生錯誤時，顯示錯誤訊息
         viewModel.onError = { [weak self] errorMessage in
             // TODO: 顯示錯誤 Alert 給使用者
@@ -321,9 +316,10 @@ class HomePage: UIViewController {
     // MARK: - Data Fetching
     private func fetchData() {
         Task {
-            // 同時獲取 Pokemon 和 Type 資料
+            // 同時獲取 Pokemon、Type 和 Region 資料
             await viewModel.fetchFeaturedPokemons()
             await viewModel.fetchPokemonTypes()
+            await viewModel.fetchRegions()
         }
     }
     
@@ -358,7 +354,7 @@ extension HomePage: UICollectionViewDataSource, UICollectionViewDelegate, UIColl
         } else if collectionView.tag == 2 {
             return viewModel.pokemonTypes.count
         } else {
-            return mockRegions.count
+            return viewModel.regions.count
         }
     }
     
@@ -391,8 +387,8 @@ extension HomePage: UICollectionViewDataSource, UICollectionViewDelegate, UIColl
                 return UICollectionViewCell()
             }
             
-            let region = mockRegions[indexPath.item]
-            cell.configure(regionName: region.name, locationsCount: region.locations)
+            let region = viewModel.regions[indexPath.item]
+            cell.configure(regionName: region.name, locationsCount: region.locationsCount)
             
             return cell
         }
