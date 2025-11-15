@@ -24,15 +24,25 @@ class AllPokemonViewModel: ObservableObject {
     // 分頁屬性
     private let itemsPerPage = 20
     private var currentPage = 0
-    private let totalPokemonCount = 1302  // PokeAPI 目前的 Pokemon 總數
+    @Published private(set) var totalPokemonCount: Int = 0  // 從 API 動態獲取的 Pokemon 總數
     
     // MARK: - 初始化載入
     /**
-     首次載入 Pokemon 資料（只載入第一頁）
+     首次載入 Pokemon 資料（先取得總數，再載入第一頁）
      */
     func loadInitialPokemons() async {
         guard displayedPokemons.isEmpty else { return }
         
+        // 先取得 Pokemon 總數
+        do {
+            totalPokemonCount = try await pokemonService.fetchPokemonCount()
+            print("📊 Pokemon 總數: \(totalPokemonCount)")
+        } catch {
+            print("⚠️ 無法取得 Pokemon 總數，使用預設值")
+            totalPokemonCount = 1302  // 使用預設值作為備用
+        }
+        
+        // 再載入第一頁資料
         await loadMorePokemons()
     }
     

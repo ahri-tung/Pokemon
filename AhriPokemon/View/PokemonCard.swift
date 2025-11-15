@@ -9,11 +9,25 @@ import SwiftUI
 
 struct PokemonCard: View {
     // MARK: - Properties
+    let pokemonId: Int
     let pokemonName: String
     let pokemonNumber: String
     let types: [String]
     let imageUrl: String?
-    let isFavorite: Bool
+    
+    // MARK: - State
+    @State private var isFavorite: Bool
+    
+    // MARK: - Initializer
+    init(pokemonId: Int, pokemonName: String, pokemonNumber: String, types: [String], imageUrl: String?) {
+        self.pokemonId = pokemonId
+        self.pokemonName = pokemonName
+        self.pokemonNumber = pokemonNumber
+        self.types = types
+        self.imageUrl = imageUrl
+        // 從 FavoriteManager 讀取初始狀態
+        self._isFavorite = State(initialValue: FavoriteManager.shared.isFavorited(id: pokemonId))
+    }
     
     var body: some View {
         HStack(spacing: 16) {
@@ -50,10 +64,15 @@ struct PokemonCard: View {
             
             Spacer()
             
-            // 右側 - 寶貝球圖標
-            Image(isFavorite ? "redBall" : "greyBall")
-                .resizable()
-                .frame(width: 32, height: 32)
+            // 右側 - 寶貝球按鈕
+            Button(action: {
+                // 切換收藏狀態
+                isFavorite = FavoriteManager.shared.toggleFavorite(id: pokemonId)
+            }) {
+                Image(isFavorite ? "redBall" : "greyBall")
+                    .resizable()
+                    .frame(width: 32, height: 32)
+            }
         }
         .padding(16)
         .background(Color.white)
@@ -66,29 +85,29 @@ struct PokemonCard: View {
     VStack(spacing: 16) {
         // Bulbasaur 範例（有圖片）
         PokemonCard(
+            pokemonId: 1,
             pokemonName: "BULBASAUR",
             pokemonNumber: "#1",
             types: ["Grass", "Poison"],
-            imageUrl: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png",
-            isFavorite: false
+            imageUrl: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png"
         )
         
         // Charmander 範例（有圖片）
         PokemonCard(
+            pokemonId: 4,
             pokemonName: "CHARMANDER",
             pokemonNumber: "#4",
             types: ["Fire"],
-            imageUrl: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png",
-            isFavorite: true
+            imageUrl: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png"
         )
         
         // Charizard 範例（有圖片）
         PokemonCard(
+            pokemonId: 6,
             pokemonName: "CHARIZARD",
             pokemonNumber: "#6",
             types: ["Fire", "Flying"],
-            imageUrl: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png",
-            isFavorite: false
+            imageUrl: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png"
         )
     }
     .padding()

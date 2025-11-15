@@ -255,16 +255,7 @@ class PokemonCellView: UIView {
     
     // MARK: - Create Type Label
     private func createTypeLabel(type: String) -> UILabel {
-        let label = UILabel()
-        label.text = type
-        label.font = UIFont.systemFont(ofSize: 10, weight: .medium)
-        label.textColor = .white
-        label.textAlignment = .center
-        label.layer.cornerRadius = 6
-        label.clipsToBounds = true
-        label.backgroundColor = AppColor.colorForType(type)
-        
-        return label
+        return PokemonUILabel.createTypeLabel(type: type)
     }
     
     // MARK: - Favorite Actions

@@ -19,11 +19,11 @@ struct AllPokemon: View {
                 ForEach(viewModel.displayedPokemons.indices, id: \.self) { index in
                     let pokemon = viewModel.displayedPokemons[index]
                     PokemonCard(
+                        pokemonId: pokemon.id,
                         pokemonName: pokemon.name,
                         pokemonNumber: "#\(pokemon.id)",
                         types: pokemon.types,
-                        imageUrl: pokemon.imageURL,
-                        isFavorite: false  // TODO: 整合 FavoriteManager
+                        imageUrl: pokemon.imageURL
                     )
                     .padding(.horizontal, 16)
                     .onAppear {

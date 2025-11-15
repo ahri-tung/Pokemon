@@ -13,6 +13,17 @@ class PokemonService {
     
     private let networkManager = NetworkManager.shared
     
+    // MARK: - 取得 Pokemon 總數
+    /**
+     從 API 取得 Pokemon 總數
+     - Returns: Pokemon 總數
+     */
+    func fetchPokemonCount() async throws -> Int {
+        let url = ApiEndpoints.getPokemonList(limit: 1, offset: 0)
+        let response = try await networkManager.fetch(url, as: APIListResponse<APIListItem>.self)
+        return response.count ?? 0
+    }
+    
     // MARK: - 取得 Pokemon 列表
     /**
      取得指定數量的 Pokemon 資料
