@@ -66,6 +66,30 @@ class PokemonService {
         return response
     }
     
+    // MARK: - 資料轉換
+    /**
+     轉換：PokemonDetail -> PokemonDisplayData
+     - Parameter detail: API 原始資料
+     - Returns: UI 顯示用的資料
+     */
+    func convertToDisplayData(_ detail: PokemonDetail) -> PokemonDisplayData {
+        return PokemonDisplayData(
+            id: detail.id,
+            name: detail.name.uppercased(),
+            types: detail.types.map { $0.type.name.capitalized },
+            imageURL: detail.sprites.other.officialArtwork.frontDefault
+        )
+    }
+    
+    /**
+     批量轉換：[PokemonDetail] -> [PokemonDisplayData]
+     - Parameter details: API 原始資料陣列
+     - Returns: UI 顯示用的資料陣列
+     */
+    func convertToDisplayData(_ details: [PokemonDetail]) -> [PokemonDisplayData] {
+        return details.map { convertToDisplayData($0) }
+    }
+    
     // MARK: - 取得 Region 列表
     /**
      從 API 獲取 Region 列表並取得詳細資料

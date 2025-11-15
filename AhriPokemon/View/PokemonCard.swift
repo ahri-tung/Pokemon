@@ -18,16 +18,11 @@ struct PokemonCard: View {
     var body: some View {
         HStack(spacing: 16) {
             // 左側 - 寶可夢圖片
-            ZStack {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color(.systemGray5))
-                    .frame(width: 80, height: 80)
-                
-                // TODO: 之後替換成實際圖片
-                Image(systemName: "questionmark")
-                    .font(.system(size: 30))
-                    .foregroundColor(.gray)
-            }
+            AsyncImageView(
+                url: imageUrl,
+                width: 80,
+                height: 80
+            )
             
             // 中間 - 寶可夢資訊
             VStack(alignment: .leading, spacing: 6) {
@@ -69,30 +64,30 @@ struct PokemonCard: View {
 
 #Preview {
     VStack(spacing: 16) {
-        // Bulbasaur 範例
+        // Bulbasaur 範例（有圖片）
         PokemonCard(
-            pokemonName: "Bulbasaur",
+            pokemonName: "BULBASAUR",
             pokemonNumber: "#1",
             types: ["Grass", "Poison"],
-            imageUrl: nil,
+            imageUrl: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png",
             isFavorite: false
         )
         
-        // Charmander 範例
+        // Charmander 範例（有圖片）
         PokemonCard(
-            pokemonName: "Charmander",
+            pokemonName: "CHARMANDER",
             pokemonNumber: "#4",
             types: ["Fire"],
-            imageUrl: nil,
+            imageUrl: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png",
             isFavorite: true
         )
         
-        // Charizard 範例
+        // Charizard 範例（有圖片）
         PokemonCard(
-            pokemonName: "Charizard",
+            pokemonName: "CHARIZARD",
             pokemonNumber: "#6",
             types: ["Fire", "Flying"],
-            imageUrl: nil,
+            imageUrl: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png",
             isFavorite: false
         )
     }

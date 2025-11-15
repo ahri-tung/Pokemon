@@ -74,9 +74,7 @@ class HomeViewModel {
             let pokemonDetails = try await pokemonService.fetchPokemons(limit: 9, offset: 0)
             
             // 2. 轉換：PokemonDetail -> PokemonDisplayData
-            let displayData = pokemonDetails.map { detail in
-                convertToDisplayData(detail)
-            }
+            let displayData = pokemonService.convertToDisplayData(pokemonDetails)
             
             // 3. 打印獲取到的資料（Debug 用）
             logFetchedPokemons(displayData)
@@ -114,20 +112,6 @@ class HomeViewModel {
     }
     
     // MARK: - Private Helper Methods
-    
-    /**
-     轉換：PokemonDetail -> PokemonDisplayData
-     - Parameter detail: API 原始資料
-     - Returns: UI 顯示用的資料
-     */
-    private func convertToDisplayData(_ detail: PokemonDetail) -> PokemonDisplayData {
-        return PokemonDisplayData(
-            id: detail.id,
-            name: detail.name.uppercased(),
-            types: detail.types.map { $0.type.name.capitalized },
-            imageURL: detail.sprites.other.officialArtwork.frontDefault
-        )
-    }
     
     /**
      將 Pokemon 陣列分組
