@@ -6,17 +6,28 @@
 //
 
 import Foundation
+import Combine
 
 // MARK: - Favorite Manager (單例模式)
-class FavoriteManager {
+class FavoriteManager: ObservableObject {
     
     // MARK: - Singleton
     static let shared = FavoriteManager()
     
-    private init() {}
+    // MARK: - Published Properties
+    /// 收藏狀態變更通知（用於跨頁面同步）
+    @Published private(set) var favoriteIds: Set<Int> = []
     
     // MARK: - Constants
     private let favoritesKey = "FavoritePokemon"
+    
+    // MARK: - Notification Names
+    static let favoriteDidChangeNotification = Notification.Name("FavoriteDidChange")
+    
+    private init() {
+        // 初始化時載入已收藏的 Pokemon
+        self.favoriteIds = Set(getFavorites())
+    }
     
     // MARK: - Public Methods
     
@@ -26,8 +37,7 @@ class FavoriteManager {
      - Returns: 是否已收藏
      */
     func isFavorited(id: Int) -> Bool {
-        let favorites = getFavorites()
-        return favorites.contains(id)
+        return favoriteIds.contains(id)
     }
     
     /**
@@ -35,10 +45,10 @@ class FavoriteManager {
      - Parameter id: Pokemon ID
      */
     func addFavorite(id: Int) {
-        var favorites = getFavorites()
-        if !favorites.contains(id) {
-            favorites.append(id)
-            saveFavorites(favorites)
+        if !favoriteIds.contains(id) {
+            favoriteIds.insert(id)
+            saveFavorites()
+            notifyFavoriteChanged(id: id, isFavorited: true)
         }
     }
     
@@ -47,10 +57,10 @@ class FavoriteManager {
      - Parameter id: Pokemon ID
      */
     func removeFavorite(id: Int) {
-        var favorites = getFavorites()
-        if let index = favorites.firstIndex(of: id) {
-            favorites.remove(at: index)
-            saveFavorites(favorites)
+        if favoriteIds.contains(id) {
+            favoriteIds.remove(id)
+            saveFavorites()
+            notifyFavoriteChanged(id: id, isFavorited: false)
         }
     }
     
@@ -59,6 +69,7 @@ class FavoriteManager {
      - Parameter id: Pokemon ID
      - Returns: 切換後的狀態（true = 已收藏，false = 未收藏）
      */
+    @discardableResult
     func toggleFavorite(id: Int) -> Bool {
         if isFavorited(id: id) {
             removeFavorite(id: id)
@@ -82,7 +93,7 @@ class FavoriteManager {
      - Returns: 收藏的 Pokemon 數量
      */
     func getFavoriteCount() -> Int {
-        return getFavorites().count
+        return favoriteIds.count
     }
     
     // MARK: - Private Methods
@@ -90,8 +101,23 @@ class FavoriteManager {
     /**
      儲存收藏列表到 UserDefaults
      */
-    private func saveFavorites(_ favorites: [Int]) {
-        UserDefaults.standard.set(favorites, forKey: favoritesKey)
+    private func saveFavorites() {
+        let favoritesArray = Array(favoriteIds).sorted()
+        UserDefaults.standard.set(favoritesArray, forKey: favoritesKey)
+    }
+    
+    /**
+     發送收藏狀態變更通知
+     - Parameters:
+       - id: Pokemon ID
+       - isFavorited: 是否已收藏
+     */
+    private func notifyFavoriteChanged(id: Int, isFavorited: Bool) {
+        NotificationCenter.default.post(
+            name: FavoriteManager.favoriteDidChangeNotification,
+            object: nil,
+            userInfo: ["pokemonId": id, "isFavorited": isFavorited]
+        )
     }
 }
 

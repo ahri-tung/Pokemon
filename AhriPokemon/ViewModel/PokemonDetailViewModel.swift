@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftUI
+import Combine
 
 // MARK: - Pokemon Detail ViewModel
 @MainActor
@@ -28,11 +29,24 @@ class PokemonDetailViewModel: ObservableObject {
     // MARK: - Private Properties
     private let pokemonService = PokemonService()
     private let pokemonId: Int
+    private var cancellables = Set<AnyCancellable>()
     
     // MARK: - Initializer
     init(pokemonId: Int) {
         self.pokemonId = pokemonId
         self.isFavorite = FavoriteManager.shared.isFavorited(id: pokemonId)
+        setupFavoriteObserver()
+    }
+    
+    // MARK: - Setup Observer
+    private func setupFavoriteObserver() {
+        // 監聽 FavoriteManager 的收藏狀態變化
+        FavoriteManager.shared.$favoriteIds
+            .map { [weak self] favoriteIds in
+                guard let self = self else { return false }
+                return favoriteIds.contains(self.pokemonId)
+            }
+            .assign(to: &$isFavorite)
     }
     
     // MARK: - Public Methods

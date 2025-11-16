@@ -171,10 +171,16 @@ class PokemonCellView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         setupUI()
+        setupNotificationObserver()
     }
     
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+    
+    deinit {
+        // 移除通知觀察者
+        NotificationCenter.default.removeObserver(self)
     }
     
     // MARK: - Setup UI
@@ -258,6 +264,17 @@ class PokemonCellView: UIView {
         return PokemonUILabel.createTypeLabel(type: type)
     }
     
+    // MARK: - Setup Notification Observer
+    private func setupNotificationObserver() {
+        // 監聽收藏狀態變化通知
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(favoriteDidChange(_:)),
+            name: FavoriteManager.favoriteDidChangeNotification,
+            object: nil
+        )
+    }
+    
     // MARK: - Favorite Actions
     @objc private func favoriteTapped() {
         guard let id = pokemonId else { return }
@@ -265,6 +282,21 @@ class PokemonCellView: UIView {
         // 使用 FavoriteManager 切換收藏狀態
         let isFavorited = FavoriteManager.shared.toggleFavorite(id: id)
         favoriteButton.isSelected = isFavorited
+    }
+    
+    @objc private func favoriteDidChange(_ notification: Notification) {
+        guard let userInfo = notification.userInfo,
+              let changedPokemonId = userInfo["pokemonId"] as? Int,
+              let isFavorited = userInfo["isFavorited"] as? Bool,
+              let currentPokemonId = pokemonId,
+              changedPokemonId == currentPokemonId else {
+            return
+        }
+        
+        // 更新按鈕狀態
+        DispatchQueue.main.async { [weak self] in
+            self?.favoriteButton.isSelected = isFavorited
+        }
     }
 }
 

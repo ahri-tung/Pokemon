@@ -17,6 +17,7 @@ struct PokemonCard: View {
     
     // MARK: - State
     @State private var isFavorite: Bool
+    @ObservedObject private var favoriteManager = FavoriteManager.shared
     
     // MARK: - Initializer
     init(pokemonId: Int, pokemonName: String, pokemonNumber: String, types: [String], imageUrl: String?) {
@@ -78,6 +79,10 @@ struct PokemonCard: View {
         .background(Color.white)
         .cornerRadius(16)
         .shadow(color: Color.black.opacity(0.08), radius: 8, x: 0, y: 2)
+        .onChange(of: favoriteManager.favoriteIds) { _ in
+            // 當 FavoriteManager 的收藏狀態改變時，更新本地狀態
+            isFavorite = favoriteManager.isFavorited(id: pokemonId)
+        }
     }
 }
 
