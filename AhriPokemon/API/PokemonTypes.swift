@@ -14,6 +14,9 @@ struct PokemonDetail: Codable {
     let name: String // <-- 根據 JSON，我們可以加入 name
     let types: [TypeElement]
     let sprites: SpriteInfo
+    let height: Int // 身高（單位：分米，需除以 10 轉為公尺）
+    let weight: Int // 體重（單位：百克，需除以 10 轉為公斤）
+    let stats: [StatElement] // 能力值
 }
 
 // 4. "types" 陣列中的項目
@@ -47,6 +50,19 @@ struct OfficialArtwork: Codable {
     // 圖片 URL 在這裡
     // NetworkManager 使用 .convertFromSnakeCase，所以要用 camelCase
     let frontDefault: String
+}
+
+// MARK: - Stats Types
+
+// 9. "stats" 陣列中的項目
+struct StatElement: Codable {
+    let baseStat: Int
+    let stat: StatInfo
+}
+
+// 10. "stat" 物件
+struct StatInfo: Codable {
+    let name: String
 }
 
 // MARK: - Region Types

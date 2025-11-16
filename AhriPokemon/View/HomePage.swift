@@ -180,7 +180,7 @@ class HomePage: UIViewController {
         view.backgroundColor = .systemGray6
         
         // 設定 Navigation Title
-        title = ""
+        title = "Pokédex"
         navigationController?.navigationBar.prefersLargeTitles = false
         
         // 添加 ScrollView 和 ContentView

@@ -71,7 +71,7 @@ struct PokemonCard: View {
             }) {
                 Image(isFavorite ? "redBall" : "greyBall")
                     .resizable()
-                    .frame(width: 32, height: 32)
+                    .frame(width: 32, height: 30)
             }
         }
         .padding(16)

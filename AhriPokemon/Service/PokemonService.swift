@@ -24,6 +24,18 @@ class PokemonService {
         return response.count ?? 0
     }
     
+    // MARK: - 取得單個 Pokemon 詳細資料
+    /**
+     取得指定 ID 的 Pokemon 詳細資料
+     - Parameter id: Pokemon ID
+     - Returns: PokemonDetail（API 原始資料）
+     */
+    func fetchPokemonDetail(id: Int) async throws -> PokemonDetail {
+        let detailURL = ApiEndpoints.getPokemonDetail(id: id)
+        let detail = try await networkManager.fetch(detailURL, as: PokemonDetail.self)
+        return detail
+    }
+    
     // MARK: - 取得 Pokemon 列表
     /**
      取得指定數量的 Pokemon 資料

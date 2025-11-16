@@ -18,13 +18,21 @@ struct AllPokemon: View {
             LazyVStack(spacing: 12) {
                 ForEach(viewModel.displayedPokemons.indices, id: \.self) { index in
                     let pokemon = viewModel.displayedPokemons[index]
-                    PokemonCard(
+                    NavigationLink(destination: PokemonDetailView(
                         pokemonId: pokemon.id,
                         pokemonName: pokemon.name,
-                        pokemonNumber: "#\(pokemon.id)",
                         types: pokemon.types,
                         imageUrl: pokemon.imageURL
-                    )
+                    )) {
+                        PokemonCard(
+                            pokemonId: pokemon.id,
+                            pokemonName: pokemon.name,
+                            pokemonNumber: "#\(pokemon.id)",
+                            types: pokemon.types,
+                            imageUrl: pokemon.imageURL
+                        )
+                    }
+                    .buttonStyle(PlainButtonStyle())
                     .padding(.horizontal, 16)
                     .onAppear {
                         // 當滾動到倒數第 5 個項目時，開始載入下一頁
@@ -56,6 +64,7 @@ struct AllPokemon: View {
         }
         .background(Color(.systemGray6))
         .navigationTitle("All Pokémon")
+        .navigationBarHidden(false)
         .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
