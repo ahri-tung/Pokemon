@@ -105,7 +105,7 @@ struct PokemonDetailView: View {
                         // 體重和身高
                         HStack(spacing: 80) {
                             VStack(spacing: 8) {
-                                Text("\(viewModel.weight) KG")
+                                Text(String(format: "%.1f KG", pokemon.weight))
                                     .font(.system(size: 22, weight: .bold))
                                     .foregroundColor(.black)
                                 Text("Weight")
@@ -114,7 +114,7 @@ struct PokemonDetailView: View {
                             }
                             
                             VStack(spacing: 8) {
-                                Text("\(viewModel.height) M")
+                                Text(String(format: "%.1f M", pokemon.height))
                                     .font(.system(size: 22, weight: .bold))
                                     .foregroundColor(.black)
                                 Text("Height")
@@ -134,7 +134,7 @@ struct PokemonDetailView: View {
                             // HP
                             StatRow(
                                 label: "HP",
-                                value: viewModel.hp,
+                                value: pokemon.hp,
                                 maxValue: viewModel.maxStat,
                                 color: Color(red: 0.93, green: 0.33, blue: 0.33)
                             )
@@ -142,7 +142,7 @@ struct PokemonDetailView: View {
                             // ATK
                             StatRow(
                                 label: "ATK",
-                                value: viewModel.atk,
+                                value: pokemon.atk,
                                 maxValue: viewModel.maxStat,
                                 color: Color(red: 0.95, green: 0.60, blue: 0.20)
                             )
@@ -150,7 +150,7 @@ struct PokemonDetailView: View {
                             // DEF
                             StatRow(
                                 label: "DEF",
-                                value: viewModel.def,
+                                value: pokemon.def,
                                 maxValue: viewModel.maxStat,
                                 color: Color(red: 0.33, green: 0.60, blue: 0.93)
                             )
@@ -158,7 +158,7 @@ struct PokemonDetailView: View {
                             // SPD
                             StatRow(
                                 label: "SPD",
-                                value: viewModel.spd,
+                                value: pokemon.spd,
                                 maxValue: viewModel.maxStat,
                                 color: Color(red: 0.40, green: 0.85, blue: 0.87)
                             )
@@ -187,9 +187,6 @@ struct PokemonDetailView: View {
                 
         }
         .navigationBarHidden(true)
-        .task {
-            await viewModel.loadPokemonDetail()
-        }
     }
 }
 
@@ -222,7 +219,13 @@ struct RoundedCorner: Shape {
             id: 3,
             name: "VENUSAUR",
             types: ["Grass", "Poison"],
-            imageURL: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/3.png"
+            imageURL: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/3.png",
+            weight: 100.0,
+            height: 2.0,
+            hp: 80,
+            atk: 82,
+            def: 83,
+            spd: 80
         )
     )
 }
