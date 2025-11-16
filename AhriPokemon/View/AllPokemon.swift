@@ -64,7 +64,7 @@ struct AllPokemon: View {
         }
         .background(Color(.systemGray6))
         .navigationTitle("All Pokémon")
-        .navigationBarHidden(false)
+        .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {

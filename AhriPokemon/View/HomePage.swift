@@ -329,6 +329,9 @@ class HomePage: UIViewController {
         let allPokemonView = AllPokemon()
         let hostingController = UIHostingController(rootView: allPokemonView)
         
+        // 隱藏預設的返回按鈕
+        hostingController.navigationItem.hidesBackButton = true
+        
         // 導航到 AllPokemon 頁面
         navigationController?.pushViewController(hostingController, animated: true)
     }
