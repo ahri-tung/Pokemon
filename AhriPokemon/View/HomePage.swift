@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import SwiftUI
 
 
 // MARK: - HomePage ViewController
@@ -345,6 +346,20 @@ class HomePage: UIViewController {
         // TODO: 導航到 Regions 列表頁
         print("Regions see more tapped")
     }
+    
+    // MARK: - Navigation
+    /**
+     導航到 Pokemon 詳細頁面
+     - Parameter pokemon: 要顯示的 Pokemon 資料
+     */
+    private func navigateToPokemonDetail(pokemon: PokemonDisplayData) {
+        // 使用 UIHostingController 包裝 SwiftUI View
+        let detailView = PokemonDetailView(pokemon: pokemon)
+        let hostingController = UIHostingController(rootView: detailView)
+        
+        // 導航到詳細頁面
+        navigationController?.pushViewController(hostingController, animated: true)
+    }
 }
 
 // MARK: - UICollectionView DataSource & Delegate
@@ -370,6 +385,11 @@ extension HomePage: UICollectionViewDataSource, UICollectionViewDelegate, UIColl
             
             let group = viewModel.pokemonGroups[indexPath.item]
             cell.configure(with: group)
+            
+            // 設定點擊回調
+            cell.onPokemonTapped = { [weak self] pokemon in
+                self?.navigateToPokemonDetail(pokemon: pokemon)
+            }
             
             return cell
         }

@@ -12,6 +12,10 @@ class PokemonGroupCell: UICollectionViewCell {
     
     static let identifier = "PokemonGroupCell"
     
+    // MARK: - Callbacks
+    /// 當 Pokemon Cell 被點擊時的回調
+    var onPokemonTapped: ((PokemonDisplayData) -> Void)?
+    
     // MARK: - UI Components
     private lazy var containerView: UIView = {
         let view = UIView()
@@ -85,7 +89,13 @@ class PokemonGroupCell: UICollectionViewCell {
     func configure(with pokemons: [PokemonDisplayData]) {
         for (index, pokemonView) in pokemonViews.enumerated() {
             if index < pokemons.count {
-                pokemonView.configure(with: pokemons[index])
+                let pokemon = pokemons[index]
+                pokemonView.configure(with: pokemon)
+                
+                // 設定點擊回調
+                pokemonView.onTapped = { [weak self] tappedPokemon in
+                    self?.onPokemonTapped?(tappedPokemon)
+                }
             }
         }
     }
@@ -93,6 +103,13 @@ class PokemonGroupCell: UICollectionViewCell {
 
 // MARK: - Pokemon Cell View (單個 Pokemon 的 View)
 class PokemonCellView: UIView {
+    
+    // MARK: - Callbacks
+    /// 當 Cell 被點擊時的回調
+    var onTapped: ((PokemonDisplayData) -> Void)?
+    
+    // MARK: - Properties
+    private var currentPokemon: PokemonDisplayData?
     
     // MARK: - UI Components
     // 圖片背景容器（60x60，灰色圓角背景）
@@ -199,6 +216,11 @@ class PokemonCellView: UIView {
         contentStackView.addArrangedSubview(titleContainerView)
         contentStackView.addArrangedSubview(typesStackView)
         
+        // 添加點擊手勢
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleTap))
+        addGestureRecognizer(tapGesture)
+        isUserInteractionEnabled = true
+        
         NSLayoutConstraint.activate([
             // Image Background View (60x60 灰色背景)
             imageBackgroundView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
@@ -240,6 +262,7 @@ class PokemonCellView: UIView {
     
     // MARK: - Configuration
     func configure(with pokemon: PokemonDisplayData) {
+        self.currentPokemon = pokemon
         self.pokemonId = pokemon.id
         numberLabel.text = "#\(pokemon.id)"
         nameLabel.text = pokemon.name
@@ -273,6 +296,12 @@ class PokemonCellView: UIView {
             name: FavoriteManager.favoriteDidChangeNotification,
             object: nil
         )
+    }
+    
+    // MARK: - Tap Actions
+    @objc private func handleTap() {
+        guard let pokemon = currentPokemon else { return }
+        onTapped?(pokemon)
     }
     
     // MARK: - Favorite Actions
