@@ -28,158 +28,161 @@ struct PokemonDetailView: View {
         let screenWidth = UIScreen.main.bounds.width
     
         ZStack {
-            
-            VStack(spacing: 0) {
-                // 頂部導航欄
-                HStack {
-                    // 返回按鈕
-                    Button(action: {
-                        dismiss()
-                    }) {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 24, weight: .semibold))
-                            .foregroundColor(.black)
-                            .frame(width: 36, height: 36)
-                            .background(Color.white.opacity(0.6))
-                            .clipShape(Circle())
-                    }
-                    
-                    Spacer()
-                    
-                    // 寶可夢編號
-                    Text("#\(String(format: "%03d", pokemon.id))")
-                        .font(.system(size: 20, weight: .bold))
-                        .foregroundColor(.white)
-                    
-                    Spacer()
-                    
-                    // 收藏按鈕
-                    Button(action: {
-                        viewModel.toggleFavorite()
-                    }) {
-                        Image(viewModel.isFavorite ? "redBall" : "greyBall")
-                            .resizable()
-                            .frame(width: 32, height: 30)
-                    }
-                    .frame(width: 36, height: 36)
-                    .background(Color.white.opacity(0.6))
-                    .clipShape(Circle())
-                }
-                .padding(.horizontal, 20)
-
-                
-
-                // 寶可夢圖片
-                AsyncImage(url: URL(string: pokemon.imageURL)) { image in
-                    image
-                        .resizable()
-                        .scaledToFit()
-                } placeholder: {
-                    ProgressView()
-                }
-                .frame(width: screenWidth / 1.6)
-                
-                // 底部白色區域
+            ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 0) {
-                    // 寶可夢名稱
-                    Text(pokemon.name)
-                        .font(.system(size: 42, weight: .bold))
-                        .foregroundColor(.black)
-                        .padding(.top, 30)
-                    
-                    // 類型標籤
-                    HStack(spacing: 12) {
-                        ForEach(pokemon.types, id: \.self) { type in
-                            Text(type)
-                                .font(.system(size: 18, weight: .semibold))
-                                .foregroundColor(.white)
-                                .padding(.horizontal, 24)
-                                .padding(.vertical, 8)
-                                .background(Color(AppColor.colorForType(type)))
-                                .cornerRadius(20)
-                        }
-                    }
-                    .padding(.top, 16)
-                    
-                    // 體重和身高
-                    HStack(spacing: 80) {
-                        VStack(spacing: 8) {
-                            Text("\(viewModel.weight) KG")
-                                .font(.system(size: 22, weight: .bold))
+                    // 頂部導航欄
+                    HStack {
+                        // 返回按鈕
+                        Button(action: {
+                            dismiss()
+                        }) {
+                            Image(systemName: "chevron.left")
+                                .font(.system(size: 24, weight: .semibold))
                                 .foregroundColor(.black)
-                            Text("Weight")
-                                .font(.system(size: 16))
-                                .foregroundColor(.gray)
+                                .frame(width: 36, height: 36)
+                                .background(Color.white.opacity(0.6))
+                                .clipShape(Circle())
                         }
                         
-                        VStack(spacing: 8) {
-                            Text("\(viewModel.height) M")
-                                .font(.system(size: 22, weight: .bold))
-                                .foregroundColor(.black)
-                            Text("Height")
-                                .font(.system(size: 16))
-                                .foregroundColor(.gray)
+                        Spacer()
+                        
+                        // 寶可夢編號
+                        Text("#\(String(format: "%03d", pokemon.id))")
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundColor(.white)
+                        
+                        Spacer()
+                        
+                        // 收藏按鈕
+                        Button(action: {
+                            viewModel.toggleFavorite()
+                        }) {
+                            Image(viewModel.isFavorite ? "redBall" : "greyBall")
+                                .resizable()
+                                .frame(width: 32, height: 30)
                         }
+                        .frame(width: 36, height: 36)
+                        .background(Color.white.opacity(0.6))
+                        .clipShape(Circle())
                     }
-                    .padding(.top, 24)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 50)
+
                     
-                    // Base Stats
-                    VStack(alignment: .leading, spacing: 20) {
-                        Text("Base Stats")
-                            .font(.system(size: 24, weight: .bold))
+
+                    // 寶可夢圖片
+                    AsyncImage(url: URL(string: pokemon.imageURL)) { image in
+                        image
+                            .resizable()
+                            .scaledToFit()
+                    } placeholder: {
+                        ProgressView()
+                    }
+                    .frame(width: screenWidth / 1.6)
+                    
+                    // 底部白色區域
+                    VStack(spacing: 0) {
+                        // 寶可夢名稱
+                        Text(pokemon.name)
+                            .font(.system(size: 42, weight: .bold))
                             .foregroundColor(.black)
-                            .padding(.bottom, 8)
+                            .padding(.top, 30)
                         
-                        // HP
-                        StatRow(
-                            label: "HP",
-                            value: viewModel.hp,
-                            maxValue: viewModel.maxStat,
-                            color: Color(red: 0.93, green: 0.33, blue: 0.33)
-                        )
+                        // 類型標籤
+                        HStack(spacing: 12) {
+                            ForEach(pokemon.types, id: \.self) { type in
+                                Text(type)
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .foregroundColor(.white)
+                                    .padding(.horizontal, 24)
+                                    .padding(.vertical, 8)
+                                    .background(Color(AppColor.colorForType(type)))
+                                    .cornerRadius(20)
+                            }
+                        }
+                        .padding(.top, 16)
                         
-                        // ATK
-                        StatRow(
-                            label: "ATK",
-                            value: viewModel.atk,
-                            maxValue: viewModel.maxStat,
-                            color: Color(red: 0.95, green: 0.60, blue: 0.20)
-                        )
+                        // 體重和身高
+                        HStack(spacing: 80) {
+                            VStack(spacing: 8) {
+                                Text("\(viewModel.weight) KG")
+                                    .font(.system(size: 22, weight: .bold))
+                                    .foregroundColor(.black)
+                                Text("Weight")
+                                    .font(.system(size: 16))
+                                    .foregroundColor(.gray)
+                            }
+                            
+                            VStack(spacing: 8) {
+                                Text("\(viewModel.height) M")
+                                    .font(.system(size: 22, weight: .bold))
+                                    .foregroundColor(.black)
+                                Text("Height")
+                                    .font(.system(size: 16))
+                                    .foregroundColor(.gray)
+                            }
+                        }
+                        .padding(.top, 24)
                         
-                        // DEF
-                        StatRow(
-                            label: "DEF",
-                            value: viewModel.def,
-                            maxValue: viewModel.maxStat,
-                            color: Color(red: 0.33, green: 0.60, blue: 0.93)
-                        )
-                        
-                        // SPD
-                        StatRow(
-                            label: "SPD",
-                            value: viewModel.spd,
-                            maxValue: viewModel.maxStat,
-                            color: Color(red: 0.40, green: 0.85, blue: 0.87)
-                        )
+                        // Base Stats
+                        VStack(alignment: .leading, spacing: 20) {
+                            Text("Base Stats")
+                                .font(.system(size: 24, weight: .bold))
+                                .foregroundColor(.black)
+                                .padding(.bottom, 8)
+                            
+                            // HP
+                            StatRow(
+                                label: "HP",
+                                value: viewModel.hp,
+                                maxValue: viewModel.maxStat,
+                                color: Color(red: 0.93, green: 0.33, blue: 0.33)
+                            )
+                            
+                            // ATK
+                            StatRow(
+                                label: "ATK",
+                                value: viewModel.atk,
+                                maxValue: viewModel.maxStat,
+                                color: Color(red: 0.95, green: 0.60, blue: 0.20)
+                            )
+                            
+                            // DEF
+                            StatRow(
+                                label: "DEF",
+                                value: viewModel.def,
+                                maxValue: viewModel.maxStat,
+                                color: Color(red: 0.33, green: 0.60, blue: 0.93)
+                            )
+                            
+                            // SPD
+                            StatRow(
+                                label: "SPD",
+                                value: viewModel.spd,
+                                maxValue: viewModel.maxStat,
+                                color: Color(red: 0.40, green: 0.85, blue: 0.87)
+                            )
+                        }
+                        .padding(.horizontal, 30)
+                        .padding(.top, 32)
+                        .padding(.bottom, 40)
                     }
-                    .padding(.horizontal, 30)
-                    .padding(.top, 32)
-                    Spacer()
+                }
+                .background(alignment: .top) {
+                    Rectangle()
+                        .fill(
+                            LinearGradient(
+                                gradient: Gradient(colors: viewModel.gradientColors(for: pokemon.types)),
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(height: screenHeight / 3)
+                        .cornerRadius(60, corners: [.bottomLeft, .bottomRight])
+                        .ignoresSafeArea(edges: .top)
                 }
             }
-            .background(alignment: .top) {
-                Rectangle()
-                    .fill(
-                        LinearGradient(
-                            gradient: Gradient(colors: viewModel.gradientColors(for: pokemon.types)),
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(height: screenHeight / 3)
-                    .cornerRadius(60, corners: [.bottomLeft, .bottomRight])
-                    .ignoresSafeArea(edges: .top)
-            }
+            .ignoresSafeArea(edges: .top)
                 
                 
         }

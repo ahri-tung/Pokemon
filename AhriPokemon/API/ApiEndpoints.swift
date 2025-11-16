@@ -36,12 +36,6 @@ struct ApiEndpoints {
         return "\(baseURL)pokemon/\(id)"
     }
     
-    /**
-     取得所有 Pokemon（用於搜尋功能）
-     - Note: limit 設為 100000 以獲取所有 Pokemon
-     */
-    static let allPokemonURL = "\(baseURL)pokemon?limit=100000&offset=0"
-    
     // MARK: - Type Endpoints
     
     /**

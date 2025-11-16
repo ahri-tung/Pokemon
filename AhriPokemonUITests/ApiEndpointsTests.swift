@@ -71,13 +71,6 @@ struct ApiEndpointsTests {
         #expect(url == expectedURL)
     }
     
-    /// 測試取得所有 Pokemon 的端點
-    @Test("所有 Pokemon URL")
-    func allPokemonURL() {
-        let expectedURL = "https://pokeapi.co/api/v2/pokemon?limit=100000&offset=0"
-        #expect(ApiEndpoints.allPokemonURL == expectedURL)
-    }
-    
     // MARK: - Type Endpoints Tests
     
     /// 測試取得 Type 列表的端點（使用預設參數）
@@ -140,7 +133,6 @@ struct ApiEndpointsTests {
     @Test("所有生成的 URL 格式有效", arguments: [
         "getPokemonList",
         "getPokemonDetail",
-        "allPokemonURL",
         "getTypeList",
         "getRegionList",
         "getRegionDetail"
@@ -152,8 +144,6 @@ struct ApiEndpointsTests {
             urlString = ApiEndpoints.getPokemonList(limit: 20)
         case "getPokemonDetail":
             urlString = ApiEndpoints.getPokemonDetail(id: 1)
-        case "allPokemonURL":
-            urlString = ApiEndpoints.allPokemonURL
         case "getTypeList":
             urlString = ApiEndpoints.getTypeList()
         case "getRegionList":
@@ -173,7 +163,6 @@ struct ApiEndpointsTests {
         let urls = [
             ApiEndpoints.getPokemonList(limit: 20),
             ApiEndpoints.getPokemonDetail(id: 1),
-            ApiEndpoints.allPokemonURL,
             ApiEndpoints.getTypeList(),
             ApiEndpoints.getRegionList(),
             ApiEndpoints.getRegionDetail(id: 1)
@@ -190,7 +179,6 @@ struct ApiEndpointsTests {
         let urls = [
             ApiEndpoints.getPokemonList(limit: 20),
             ApiEndpoints.getPokemonDetail(id: 1),
-            ApiEndpoints.allPokemonURL,
             ApiEndpoints.getTypeList(),
             ApiEndpoints.getRegionList(),
             ApiEndpoints.getRegionDetail(id: 1)

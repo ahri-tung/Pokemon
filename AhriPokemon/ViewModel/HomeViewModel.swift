@@ -76,13 +76,12 @@ class HomeViewModel {
             // 2. 轉換：PokemonDetail -> PokemonDisplayData
             let displayData = pokemonService.convertToDisplayData(pokemonDetails)
             
-            // 3. 打印獲取到的資料（Debug 用）
-            logFetchedPokemons(displayData)
-            
-            // 4. 處理資料：分組
+            // 3. 處理資料：分組
             let groups = groupPokemons(displayData, groupSize: 3)
             
-            // 5. 更新資料
+            print("✅ 成功獲取 \(displayData.count) 個 Pokemon")
+            
+            // 4. 更新資料
             await MainActor.run {
                 self.featuredPokemons = displayData
                 self.pokemonGroups = groups
@@ -122,19 +121,6 @@ class HomeViewModel {
     private func groupPokemons(_ pokemons: [PokemonDisplayData], groupSize: Int) -> [[PokemonDisplayData]] {
         return stride(from: 0, to: pokemons.count, by: groupSize).map {
             Array(pokemons[$0..<min($0 + groupSize, pokemons.count)])
-        }
-    }
-    
-    /**
-     打印獲取到的 Pokemon 資料（Debug 用）
-     */
-    private func logFetchedPokemons(_ pokemons: [PokemonDisplayData]) {
-        print("=== 成功獲取 \(pokemons.count) 個 Pokemon ===")
-        for (index, pokemon) in pokemons.enumerated() {
-            print("[\(index + 1)] ID: \(pokemon.id), 名字: \(pokemon.name)")
-            print("    屬性: \(pokemon.types.joined(separator: ", "))")
-            print("    圖片URL: \(pokemon.imageURL)")
-            print("---")
         }
     }
     
