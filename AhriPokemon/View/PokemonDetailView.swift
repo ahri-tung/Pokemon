@@ -67,18 +67,40 @@ struct PokemonDetailView: View {
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 50)
-
                     
-
-                    // 寶可夢圖片
-                    AsyncImage(url: URL(string: pokemon.imageURL)) { image in
-                        image
-                            .resizable()
-                            .scaledToFit()
-                    } placeholder: {
-                        ProgressView()
+                    // 寶可夢圖片與背景圓環
+                    ZStack {
+                        // 外圈 - 270度弧線
+                        RotatingSemiCircle(
+                            size: screenWidth / 1.4,
+                            endAngle: .degrees(240),
+                            colors: viewModel.gradientColors(for: pokemon.types).map { $0.opacity(0.7) },
+                            lineWidth: 4,
+                            duration: 3,
+                            clockwise: true
+                        )
+                        
+                        // 內圈 - 180度半圓
+                        RotatingSemiCircle(
+                            size: screenWidth / 1.7,
+                            endAngle: .degrees(180),
+                            colors: viewModel.gradientColors(for: pokemon.types).map { $0.opacity(0.5) },
+                            lineWidth: 4.5,
+                            duration: 4,
+                            clockwise: false
+                        )
+                        
+                        // 寶可夢圖片
+                        AsyncImage(url: URL(string: pokemon.imageURL)) { image in
+                            image
+                                .resizable()
+                                .scaledToFit()
+                        } placeholder: {
+                            ProgressView()
+                        }
+                        .frame(width: screenWidth / 1.6)
                     }
-                    .frame(width: screenWidth / 1.6)
+                    .frame(height: screenWidth / 1.4)
                     
                     // 底部白色區域
                     VStack(spacing: 0) {
@@ -192,7 +214,7 @@ struct PokemonDetailView: View {
 
 
 
-// 自定義圓角擴展
+// 背景漸層圓角
 extension View {
     func cornerRadius(_ radius: CGFloat, corners: UIRectCorner) -> some View {
         clipShape(RoundedCorner(radius: radius, corners: corners))
@@ -212,6 +234,7 @@ struct RoundedCorner: Shape {
         return Path(path.cgPath)
     }
 }
+
 
 #Preview {
     PokemonDetailView(

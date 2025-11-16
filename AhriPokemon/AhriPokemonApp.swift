@@ -12,8 +12,7 @@ import UIKit
 struct AhriPokemonApp: App {
     var body: some Scene {
         WindowGroup {
-            HomePageWrapper()
-                .ignoresSafeArea()
+            LaunchScreen()
         }
     }
 }
