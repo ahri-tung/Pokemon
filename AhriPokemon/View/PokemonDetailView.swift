@@ -8,11 +8,8 @@
 import SwiftUI
 
 struct PokemonDetailView: View {
-    // 從外部傳入的資料
-    let pokemonId: Int
-    let pokemonName: String
-    let types: [String]
-    let imageUrl: String
+    // 從外部傳入的 Pokemon 資料
+    let pokemon: PokemonDisplayData
     
     // ViewModel
     @StateObject private var viewModel: PokemonDetailViewModel
@@ -20,12 +17,9 @@ struct PokemonDetailView: View {
     @Environment(\.dismiss) var dismiss
     
     // MARK: - Initializer
-    init(pokemonId: Int, pokemonName: String, types: [String], imageUrl: String) {
-        self.pokemonId = pokemonId
-        self.pokemonName = pokemonName
-        self.types = types
-        self.imageUrl = imageUrl
-        self._viewModel = StateObject(wrappedValue: PokemonDetailViewModel(pokemonId: pokemonId))
+    init(pokemon: PokemonDisplayData) {
+        self.pokemon = pokemon
+        self._viewModel = StateObject(wrappedValue: PokemonDetailViewModel(pokemonId: pokemon.id))
     }
     
     
@@ -45,7 +39,7 @@ struct PokemonDetailView: View {
                         Image(systemName: "chevron.left")
                             .font(.system(size: 24, weight: .semibold))
                             .foregroundColor(.black)
-                            .frame(width: 50, height: 50)
+                            .frame(width: 36, height: 36)
                             .background(Color.white.opacity(0.6))
                             .clipShape(Circle())
                     }
@@ -53,7 +47,7 @@ struct PokemonDetailView: View {
                     Spacer()
                     
                     // 寶可夢編號
-                    Text("#\(String(format: "%03d", pokemonId))")
+                    Text("#\(String(format: "%03d", pokemon.id))")
                         .font(.system(size: 20, weight: .bold))
                         .foregroundColor(.white)
                     
@@ -67,7 +61,7 @@ struct PokemonDetailView: View {
                             .resizable()
                             .frame(width: 32, height: 30)
                     }
-                    .frame(width: 50, height: 50)
+                    .frame(width: 36, height: 36)
                     .background(Color.white.opacity(0.6))
                     .clipShape(Circle())
                 }
@@ -76,7 +70,7 @@ struct PokemonDetailView: View {
                 
 
                 // 寶可夢圖片
-                AsyncImage(url: URL(string: imageUrl)) { image in
+                AsyncImage(url: URL(string: pokemon.imageURL)) { image in
                     image
                         .resizable()
                         .scaledToFit()
@@ -88,14 +82,14 @@ struct PokemonDetailView: View {
                 // 底部白色區域
                 VStack(spacing: 0) {
                     // 寶可夢名稱
-                    Text(pokemonName)
+                    Text(pokemon.name)
                         .font(.system(size: 42, weight: .bold))
                         .foregroundColor(.black)
                         .padding(.top, 30)
                     
                     // 類型標籤
                     HStack(spacing: 12) {
-                        ForEach(types, id: \.self) { type in
+                        ForEach(pokemon.types, id: \.self) { type in
                             Text(type)
                                 .font(.system(size: 18, weight: .semibold))
                                 .foregroundColor(.white)
@@ -177,7 +171,7 @@ struct PokemonDetailView: View {
                 Rectangle()
                     .fill(
                         LinearGradient(
-                            gradient: Gradient(colors: viewModel.gradientColors(for: types)),
+                            gradient: Gradient(colors: viewModel.gradientColors(for: pokemon.types)),
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
@@ -221,9 +215,11 @@ struct RoundedCorner: Shape {
 
 #Preview {
     PokemonDetailView(
-        pokemonId: 3,
-        pokemonName: "VENUSAUR",
-        types: ["Grass", "Poison"],
-        imageUrl: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/3.png"
+        pokemon: PokemonDisplayData(
+            id: 3,
+            name: "VENUSAUR",
+            types: ["Grass", "Poison"],
+            imageURL: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/3.png"
+        )
     )
 }

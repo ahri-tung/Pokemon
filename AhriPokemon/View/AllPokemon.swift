@@ -19,12 +19,7 @@ struct AllPokemon: View {
                 LazyVStack(spacing: 12) {
                     ForEach(viewModel.displayedPokemons.indices, id: \.self) { index in
                         let pokemon = viewModel.displayedPokemons[index]
-                        NavigationLink(destination: PokemonDetailView(
-                            pokemonId: pokemon.id,
-                            pokemonName: pokemon.name,
-                            types: pokemon.types,
-                            imageUrl: pokemon.imageURL
-                        )) {
+                        NavigationLink(destination: PokemonDetailView(pokemon: pokemon)) {
                             PokemonCard(
                                 pokemonId: pokemon.id,
                                 pokemonName: pokemon.name,
@@ -89,13 +84,15 @@ struct AllPokemon: View {
                     ZStack {
                         Circle()
                             .fill(Color.white)
-                            .frame(width: 45, height: 45)
+                            .frame(width: 36, height: 36)  // 改小尺寸避免被裁切
+                            .shadow(color: Color.black.opacity(0.1), radius: 2, x: 0, y: 1)
                         
                         Image(systemName: "chevron.left")
                             .foregroundColor(.black)
-                            .font(.system(size: 20, weight: .semibold))
+                            .font(.system(size: 18, weight: .semibold))  // 相應調整圖標大小
                     }
                 }
+                .frame(height: 44)  // 給按鈕區域更多高度空間
             }
         }
         .task {

@@ -46,12 +46,12 @@ struct ApiEndpoints {
     
     /**
      取得 Type 列表
-     - Parameter limit: 每頁數量（預設 50）
+     - Parameter limit: 每頁數量（預設 20）
      - Parameter offset: 起始位置（預設 0）
      - Returns: 完整的 API URL 字串
      - API: `GET /type?limit={limit}&offset={offset}`
      */
-    static func getTypeList(limit: Int = 50, offset: Int = 0) -> String {
+    static func getTypeList(limit: Int = 20, offset: Int = 0) -> String {
         return "\(baseURL)type?limit=\(limit)&offset=\(offset)"
     }
     
